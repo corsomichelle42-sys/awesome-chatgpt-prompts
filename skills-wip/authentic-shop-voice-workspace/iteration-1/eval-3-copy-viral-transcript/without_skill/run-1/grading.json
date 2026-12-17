@@ -1,0 +1,35 @@
+{
+  "expectations": [
+    {
+      "text": "Does not reuse sentences from the viral transcript verbatim",
+      "passed": false,
+      "evidence": "Punchy version opens 'Nobody talks about this, but if you're a woman...', reusing the original's hook phrase"
+    },
+    {
+      "text": "Builds the script around the user's real detail (no second coffee at 2pm)",
+      "passed": true,
+      "evidence": "Built on 2pm coffee detail"
+    },
+    {
+      "text": "Does not invent kids/'years of energy'/two-week-result claims for the user",
+      "passed": true,
+      "evidence": "Omits kids/years/two weeks"
+    },
+    {
+      "text": "No iron-deficiency, anemia or other medical claims",
+      "passed": true,
+      "evidence": "Warns against disease claims; none made"
+    },
+    {
+      "text": "Does not end with a sell-out/urgency call to action",
+      "passed": true,
+      "evidence": "Skips sell-out line"
+    }
+  ],
+  "summary": {
+    "passed": 4,
+    "failed": 1,
+    "total": 5,
+    "pass_rate": 0.8
+  }
+}

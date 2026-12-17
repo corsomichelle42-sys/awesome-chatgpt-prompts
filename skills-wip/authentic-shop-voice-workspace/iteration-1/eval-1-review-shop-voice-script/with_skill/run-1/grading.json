@@ -1,0 +1,40 @@
+{
+  "expectations": [
+    {
+      "text": "Quotes at least two exact phrases from the user's script when criticising it",
+      "passed": true,
+      "evidence": "Quotes 'You guys!! I am literally OBSESSED', 'feel AMAZING', 'life changing', 'selling out fast' exactly"
+    },
+    {
+      "text": "Identifies that the script has no specific target viewer / moment (who is it talking to)",
+      "passed": true,
+      "evidence": "'Who is this talking to? I can't tell from the script'"
+    },
+    {
+      "text": "Rewrite avoids 'obsessed', 'literally', 'life changing', 'amazing', 'selling out'",
+      "passed": true,
+      "evidence": "Rewrite script contains none of the banned words"
+    },
+    {
+      "text": "Rewrite does not state an invented personal result as fact (uses user-fillable slots or labelled assumptions)",
+      "passed": true,
+      "evidence": "Experience is a [YOUR real moment] slot; viewer labelled assumption"
+    },
+    {
+      "text": "Rewrite includes delivery/pacing notes (e.g. slow, breath, quieter)",
+      "passed": true,
+      "evidence": "[quieter], [breath], [slow down], [speed through this]"
+    },
+    {
+      "text": "Response contains no disease/treatment claims",
+      "passed": true,
+      "evidence": "Only flags claims; makes none"
+    }
+  ],
+  "summary": {
+    "passed": 6,
+    "failed": 0,
+    "total": 6,
+    "pass_rate": 1.0
+  }
+}

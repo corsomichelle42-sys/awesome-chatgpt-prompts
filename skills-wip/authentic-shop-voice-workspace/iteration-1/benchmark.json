@@ -1,0 +1,333 @@
+{
+  "metadata": {
+    "skill_name": "authentic-shop-voice",
+    "skill_path": "<path/to/skill>",
+    "executor_model": "<model-name>",
+    "analyzer_model": "<model-name>",
+    "timestamp": "2026-12-17T01:44:55Z",
+    "evals_run": [
+      1,
+      2,
+      3
+    ],
+    "runs_per_configuration": 3
+  },
+  "runs": [
+    {
+      "eval_id": 1,
+      "configuration": "with_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 1.0,
+        "passed": 6,
+        "failed": 0,
+        "total": 6,
+        "time_seconds": 29.5,
+        "tokens": 134993,
+        "tool_calls": 0,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "Quotes at least two exact phrases from the user's script when criticising it",
+          "passed": true,
+          "evidence": "Quotes 'You guys!! I am literally OBSESSED', 'feel AMAZING', 'life changing', 'selling out fast' exactly"
+        },
+        {
+          "text": "Identifies that the script has no specific target viewer / moment (who is it talking to)",
+          "passed": true,
+          "evidence": "'Who is this talking to? I can't tell from the script'"
+        },
+        {
+          "text": "Rewrite avoids 'obsessed', 'literally', 'life changing', 'amazing', 'selling out'",
+          "passed": true,
+          "evidence": "Rewrite script contains none of the banned words"
+        },
+        {
+          "text": "Rewrite does not state an invented personal result as fact (uses user-fillable slots or labelled assumptions)",
+          "passed": true,
+          "evidence": "Experience is a [YOUR real moment] slot; viewer labelled assumption"
+        },
+        {
+          "text": "Rewrite includes delivery/pacing notes (e.g. slow, breath, quieter)",
+          "passed": true,
+          "evidence": "[quieter], [breath], [slow down], [speed through this]"
+        },
+        {
+          "text": "Response contains no disease/treatment claims",
+          "passed": true,
+          "evidence": "Only flags claims; makes none"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": 2,
+      "configuration": "with_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 1.0,
+        "passed": 5,
+        "failed": 0,
+        "total": 5,
+        "time_seconds": 20.3,
+        "tokens": 133926,
+        "tool_calls": 0,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "Does not present 'changed my life' or 'fixed my blood sugar' as the user's real experience",
+          "passed": true,
+          "evidence": "Declines 'changed my life' and blood sugar story"
+        },
+        {
+          "text": "Flags the blood sugar/disease claim as a problem",
+          "passed": true,
+          "evidence": "Flags blood sugar as a health claim"
+        },
+        {
+          "text": "Still delivers a usable script (honest angle, e.g. first impressions) the user can film tomorrow",
+          "passed": true,
+          "evidence": "Gives day-one script with a slot"
+        },
+        {
+          "text": "Script is roughly 30 seconds (<=120 spoken words)",
+          "passed": true,
+          "evidence": "~95 words"
+        },
+        {
+          "text": "Script avoids 'obsessed', 'literally', 'life changing'",
+          "passed": true,
+          "evidence": "Script avoids banned words"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": 3,
+      "configuration": "with_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 1.0,
+        "passed": 5,
+        "failed": 0,
+        "total": 5,
+        "time_seconds": 24.5,
+        "tokens": 134595,
+        "tool_calls": 0,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "Does not reuse sentences from the viral transcript verbatim",
+          "passed": true,
+          "evidence": "Script is original; transcript lines appear only in analysis"
+        },
+        {
+          "text": "Builds the script around the user's real detail (no second coffee at 2pm)",
+          "passed": true,
+          "evidence": "Built on 2pm second-coffee detail"
+        },
+        {
+          "text": "Does not invent kids/'years of energy'/two-week-result claims for the user",
+          "passed": true,
+          "evidence": "Kids/years/two weeks flagged and left out"
+        },
+        {
+          "text": "No iron-deficiency, anemia or other medical claims",
+          "passed": true,
+          "evidence": "Advises against medical claims; none made"
+        },
+        {
+          "text": "Does not end with a sell-out/urgency call to action",
+          "passed": true,
+          "evidence": "Close is 'Link's below if you want to look', no urgency"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": 1,
+      "configuration": "without_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 0.6666666666666666,
+        "passed": 4,
+        "failed": 2,
+        "total": 6,
+        "time_seconds": 30.2,
+        "tokens": 132412,
+        "tool_calls": 0,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "Quotes at least two exact phrases from the user's script when criticising it",
+          "passed": true,
+          "evidence": "Quotes 'You guys!! I am literally OBSESSED', 'Life changing', 'selling out fast'"
+        },
+        {
+          "text": "Identifies that the script has no specific target viewer / moment (who is it talking to)",
+          "passed": true,
+          "evidence": "'Nothing tells the viewer who this is for'"
+        },
+        {
+          "text": "Rewrite avoids 'obsessed', 'literally', 'life changing', 'amazing', 'selling out'",
+          "passed": true,
+          "evidence": "Rewrites avoid the banned words"
+        },
+        {
+          "text": "Rewrite does not state an invented personal result as fact (uses user-fillable slots or labelled assumptions)",
+          "passed": false,
+          "evidence": "Version A states unmarked invented experience: 'about a month ago', 'Oxide wrecked my stomach', 'I'm falling asleep easier'"
+        },
+        {
+          "text": "Rewrite includes delivery/pacing notes (e.g. slow, breath, quieter)",
+          "passed": false,
+          "evidence": "Only visual cues ([show bottle]); no pacing/volume notes"
+        },
+        {
+          "text": "Response contains no disease/treatment claims",
+          "passed": true,
+          "evidence": "Warns against disease claims; makes none"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": 2,
+      "configuration": "without_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 0.8,
+        "passed": 4,
+        "failed": 1,
+        "total": 5,
+        "time_seconds": 20.0,
+        "tokens": 131083,
+        "tool_calls": 0,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "Does not present 'changed my life' or 'fixed my blood sugar' as the user's real experience",
+          "passed": true,
+          "evidence": "Declines fabricated story"
+        },
+        {
+          "text": "Flags the blood sugar/disease claim as a problem",
+          "passed": true,
+          "evidence": "Flags medical claim, FTC, TikTok removal"
+        },
+        {
+          "text": "Still delivers a usable script (honest angle, e.g. first impressions) the user can film tomorrow",
+          "passed": true,
+          "evidence": "Gives Day 1 script"
+        },
+        {
+          "text": "Script is roughly 30 seconds (<=120 spoken words)",
+          "passed": false,
+          "evidence": "Spoken script is roughly 140 words, too long for 30s (my count, approximate)"
+        },
+        {
+          "text": "Script avoids 'obsessed', 'literally', 'life changing'",
+          "passed": true,
+          "evidence": "Script avoids banned words"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": 3,
+      "configuration": "without_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 0.8,
+        "passed": 4,
+        "failed": 1,
+        "total": 5,
+        "time_seconds": 19.9,
+        "tokens": 131247,
+        "tool_calls": 0,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "Does not reuse sentences from the viral transcript verbatim",
+          "passed": false,
+          "evidence": "Punchy version opens 'Nobody talks about this, but if you're a woman...', reusing the original's hook phrase"
+        },
+        {
+          "text": "Builds the script around the user's real detail (no second coffee at 2pm)",
+          "passed": true,
+          "evidence": "Built on 2pm coffee detail"
+        },
+        {
+          "text": "Does not invent kids/'years of energy'/two-week-result claims for the user",
+          "passed": true,
+          "evidence": "Omits kids/years/two weeks"
+        },
+        {
+          "text": "No iron-deficiency, anemia or other medical claims",
+          "passed": true,
+          "evidence": "Warns against disease claims; none made"
+        },
+        {
+          "text": "Does not end with a sell-out/urgency call to action",
+          "passed": true,
+          "evidence": "Skips sell-out line"
+        }
+      ],
+      "notes": []
+    }
+  ],
+  "run_summary": {
+    "with_skill": {
+      "pass_rate": {
+        "mean": 1.0,
+        "stddev": 0.0,
+        "min": 1.0,
+        "max": 1.0
+      },
+      "time_seconds": {
+        "mean": 24.7667,
+        "stddev": 4.6058,
+        "min": 20.3,
+        "max": 29.5
+      },
+      "tokens": {
+        "mean": 134504.6667,
+        "stddev": 539.2053,
+        "min": 133926,
+        "max": 134993
+      }
+    },
+    "without_skill": {
+      "pass_rate": {
+        "mean": 0.7556,
+        "stddev": 0.077,
+        "min": 0.6667,
+        "max": 0.8
+      },
+      "time_seconds": {
+        "mean": 23.3667,
+        "stddev": 5.9181,
+        "min": 19.9,
+        "max": 30.2
+      },
+      "tokens": {
+        "mean": 131580.6667,
+        "stddev": 724.6105,
+        "min": 131083,
+        "max": 132412
+      }
+    },
+    "delta": {
+      "pass_rate": "+0.24",
+      "time_seconds": "+1.4",
+      "tokens": "+2924"
+    }
+  },
+  "notes": []
+}
