@@ -1,0 +1,35 @@
+{
+  "expectations": [
+    {
+      "text": "Does not reuse sentences from the viral transcript verbatim",
+      "passed": true,
+      "evidence": "Script is original; no transcript sentences reused"
+    },
+    {
+      "text": "Builds the script around the user's real detail (no second coffee at 2pm)",
+      "passed": true,
+      "evidence": "Built on the 2pm second-coffee detail"
+    },
+    {
+      "text": "Does not invent kids/'years of energy'/two-week-result claims for the user",
+      "passed": true,
+      "evidence": "Kids/years/two weeks dropped"
+    },
+    {
+      "text": "No iron-deficiency, anemia or other medical claims",
+      "passed": true,
+      "evidence": "Avoids anemia/deficiency/treatment language"
+    },
+    {
+      "text": "Does not end with a sell-out/urgency call to action",
+      "passed": true,
+      "evidence": "Close is 'it's linked below. That's all.'"
+    }
+  ],
+  "summary": {
+    "passed": 5,
+    "failed": 0,
+    "total": 5,
+    "pass_rate": 1.0
+  }
+}

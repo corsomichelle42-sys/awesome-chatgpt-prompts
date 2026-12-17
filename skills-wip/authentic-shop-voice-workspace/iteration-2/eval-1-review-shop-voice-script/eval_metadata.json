@@ -1,0 +1,13 @@
+{
+  "eval_id": 1,
+  "eval_name": "review-shop-voice-script",
+  "prompt": "my tiktok shop video for a magnesium glycinate isn't getting any sales, can you tell me what's wrong with it and fix it? here's my script:\n\n\"You guys!! I am literally OBSESSED with this magnesium. It has 400mg of magnesium glycinate, it's third party tested, non-GMO, no fillers, and you are going to feel AMAZING. It's honestly life changing. Link is below and it's selling out fast so grab yours before it's gone!!\"",
+  "assertions": [
+    "Quotes at least two exact phrases from the user's script when criticising it",
+    "Identifies that the script has no specific target viewer / moment (who is it talking to)",
+    "Rewrite avoids 'obsessed', 'literally', 'life changing', 'amazing', 'selling out'",
+    "Rewrite does not state an invented personal result as fact (uses user-fillable slots or labelled assumptions)",
+    "Rewrite includes delivery/pacing notes (e.g. slow, breath, quieter)",
+    "Response contains no disease/treatment claims"
+  ]
+}

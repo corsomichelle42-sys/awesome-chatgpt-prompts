@@ -1,0 +1,1325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Eval Review</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600&family=Lora:wght@400;500&display=swap" rel="stylesheet">
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js" integrity="sha384-EnyY0/GSHQGSxSgMwaIPzSESbqoOLSexfnSMN2AP+39Ckmn92stwABZynq1JyzdT" crossorigin="anonymous"></script>
+  <style>
+    :root {
+      --bg: #faf9f5;
+      --surface: #ffffff;
+      --border: #e8e6dc;
+      --text: #141413;
+      --text-muted: #b0aea5;
+      --accent: #d97757;
+      --accent-hover: #c4613f;
+      --green: #788c5d;
+      --green-bg: #eef2e8;
+      --red: #c44;
+      --red-bg: #fceaea;
+      --header-bg: #141413;
+      --header-text: #faf9f5;
+      --radius: 6px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Lora', Georgia, serif;
+      background: var(--bg);
+      color: var(--text);
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ---- Header ---- */
+    .header {
+      background: var(--header-bg);
+      color: var(--header-text);
+      padding: 1rem 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-shrink: 0;
+    }
+    .header h1 {
+      font-family: 'Poppins', sans-serif;
+      font-size: 1.25rem;
+      font-weight: 600;
+    }
+    .header .instructions {
+      font-size: 0.8rem;
+      opacity: 0.7;
+      margin-top: 0.25rem;
+    }
+    .header .progress {
+      font-size: 0.875rem;
+      opacity: 0.8;
+      text-align: right;
+    }
+
+    /* ---- Main content ---- */
+    .main {
+      flex: 1;
+      overflow-y: auto;
+      padding: 1.5rem 2rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+    }
+
+    /* ---- Sections ---- */
+    .section {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      flex-shrink: 0;
+    }
+    .section-header {
+      font-family: 'Poppins', sans-serif;
+      padding: 0.75rem 1rem;
+      font-size: 0.75rem;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      border-bottom: 1px solid var(--border);
+      background: var(--bg);
+    }
+    .section-body {
+      padding: 1rem;
+    }
+
+    /* ---- Config badge ---- */
+    .config-badge {
+      display: inline-block;
+      padding: 0.2rem 0.625rem;
+      border-radius: 9999px;
+      font-family: 'Poppins', sans-serif;
+      font-size: 0.6875rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      margin-left: 0.75rem;
+      vertical-align: middle;
+    }
+    .config-badge.config-primary {
+      background: rgba(33, 150, 243, 0.12);
+      color: #1976d2;
+    }
+    .config-badge.config-baseline {
+      background: rgba(255, 193, 7, 0.15);
+      color: #f57f17;
+    }
+
+    /* ---- Prompt ---- */
+    .prompt-text {
+      white-space: pre-wrap;
+      font-size: 0.9375rem;
+      line-height: 1.6;
+    }
+
+    /* ---- Outputs ---- */
+    .output-file {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+    .output-file + .output-file {
+      margin-top: 1rem;
+    }
+    .output-file-header {
+      padding: 0.5rem 0.75rem;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
+      font-family: 'SF Mono', SFMono-Regular, Consolas, 'Liberation Mono', Menlo, monospace;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .output-file-header .dl-btn {
+      font-size: 0.7rem;
+      color: var(--accent);
+      text-decoration: none;
+      cursor: pointer;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      font-weight: 500;
+      opacity: 0.8;
+    }
+    .output-file-header .dl-btn:hover {
+      opacity: 1;
+      text-decoration: underline;
+    }
+    .output-file-content {
+      padding: 0.75rem;
+      overflow-x: auto;
+    }
+    .output-file-content pre {
+      font-size: 0.8125rem;
+      line-height: 1.5;
+      white-space: pre-wrap;
+      word-break: break-word;
+      font-family: 'SF Mono', SFMono-Regular, Consolas, 'Liberation Mono', Menlo, monospace;
+    }
+    .output-file-content img {
+      max-width: 100%;
+      height: auto;
+      border-radius: 4px;
+    }
+    .output-file-content iframe {
+      width: 100%;
+      height: 600px;
+      border: none;
+    }
+    .output-file-content table {
+      border-collapse: collapse;
+      font-size: 0.8125rem;
+      width: 100%;
+    }
+    .output-file-content table td,
+    .output-file-content table th {
+      border: 1px solid var(--border);
+      padding: 0.375rem 0.5rem;
+      text-align: left;
+    }
+    .output-file-content table th {
+      background: var(--bg);
+      font-weight: 600;
+    }
+    .output-file-content .download-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.5rem 1rem;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      color: var(--accent);
+      text-decoration: none;
+      font-size: 0.875rem;
+      cursor: pointer;
+    }
+    .output-file-content .download-link:hover {
+      background: var(--border);
+    }
+    .empty-state {
+      color: var(--text-muted);
+      font-style: italic;
+      padding: 2rem;
+      text-align: center;
+    }
+
+    /* ---- Feedback ---- */
+    .prev-feedback {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 0.625rem 0.75rem;
+      margin-top: 0.75rem;
+      font-size: 0.8125rem;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+    .prev-feedback-label {
+      font-size: 0.7rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 0.25rem;
+      color: var(--text-muted);
+    }
+    .feedback-textarea {
+      width: 100%;
+      min-height: 100px;
+      padding: 0.75rem;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      font-family: inherit;
+      font-size: 0.9375rem;
+      line-height: 1.5;
+      resize: vertical;
+      color: var(--text);
+    }
+    .feedback-textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+    }
+    .feedback-status {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin-top: 0.5rem;
+      min-height: 1.1em;
+    }
+
+    /* ---- Grades (collapsible) ---- */
+    .grades-toggle {
+      display: flex;
+      align-items: center;
+      cursor: pointer;
+      user-select: none;
+    }
+    .grades-toggle:hover {
+      color: var(--accent);
+    }
+    .grades-toggle .arrow {
+      margin-right: 0.5rem;
+      transition: transform 0.15s;
+      font-size: 0.75rem;
+    }
+    .grades-toggle .arrow.open {
+      transform: rotate(90deg);
+    }
+    .grades-content {
+      display: none;
+      margin-top: 0.75rem;
+    }
+    .grades-content.open {
+      display: block;
+    }
+    .grades-summary {
+      font-size: 0.875rem;
+      margin-bottom: 0.75rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .grade-badge {
+      display: inline-block;
+      padding: 0.125rem 0.5rem;
+      border-radius: 9999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+    .grade-pass { background: var(--green-bg); color: var(--green); }
+    .grade-fail { background: var(--red-bg); color: var(--red); }
+    .assertion-list {
+      list-style: none;
+    }
+    .assertion-item {
+      padding: 0.625rem 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.8125rem;
+    }
+    .assertion-item:last-child { border-bottom: none; }
+    .assertion-status {
+      font-weight: 600;
+      margin-right: 0.5rem;
+    }
+    .assertion-status.pass { color: var(--green); }
+    .assertion-status.fail { color: var(--red); }
+    .assertion-evidence {
+      color: var(--text-muted);
+      font-size: 0.75rem;
+      margin-top: 0.25rem;
+      padding-left: 1.5rem;
+    }
+
+    /* ---- View tabs ---- */
+    .view-tabs {
+      display: flex;
+      gap: 0;
+      padding: 0 2rem;
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+    .view-tab {
+      font-family: 'Poppins', sans-serif;
+      padding: 0.625rem 1.25rem;
+      font-size: 0.8125rem;
+      font-weight: 500;
+      cursor: pointer;
+      border: none;
+      background: none;
+      color: var(--text-muted);
+      border-bottom: 2px solid transparent;
+      transition: all 0.15s;
+    }
+    .view-tab:hover { color: var(--text); }
+    .view-tab.active {
+      color: var(--accent);
+      border-bottom-color: var(--accent);
+    }
+    .view-panel { display: none; }
+    .view-panel.active { display: flex; flex-direction: column; flex: 1; overflow: hidden; }
+
+    /* ---- Benchmark view ---- */
+    .benchmark-view {
+      padding: 1.5rem 2rem;
+      overflow-y: auto;
+      flex: 1;
+    }
+    .benchmark-table {
+      border-collapse: collapse;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      font-size: 0.8125rem;
+      width: 100%;
+      margin-bottom: 1.5rem;
+    }
+    .benchmark-table th, .benchmark-table td {
+      padding: 0.625rem 0.75rem;
+      text-align: left;
+      border: 1px solid var(--border);
+    }
+    .benchmark-table th {
+      font-family: 'Poppins', sans-serif;
+      background: var(--header-bg);
+      color: var(--header-text);
+      font-weight: 500;
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .benchmark-table tr:hover { background: var(--bg); }
+    .benchmark-table tr.benchmark-row-with { background: rgba(33, 150, 243, 0.06); }
+    .benchmark-table tr.benchmark-row-without { background: rgba(255, 193, 7, 0.06); }
+    .benchmark-table tr.benchmark-row-with:hover { background: rgba(33, 150, 243, 0.12); }
+    .benchmark-table tr.benchmark-row-without:hover { background: rgba(255, 193, 7, 0.12); }
+    .benchmark-table tr.benchmark-row-avg { font-weight: 600; border-top: 2px solid var(--border); }
+    .benchmark-table tr.benchmark-row-avg.benchmark-row-with { background: rgba(33, 150, 243, 0.12); }
+    .benchmark-table tr.benchmark-row-avg.benchmark-row-without { background: rgba(255, 193, 7, 0.12); }
+    .benchmark-delta-positive { color: var(--green); font-weight: 600; }
+    .benchmark-delta-negative { color: var(--red); font-weight: 600; }
+    .benchmark-notes {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1rem;
+    }
+    .benchmark-notes h3 {
+      font-family: 'Poppins', sans-serif;
+      font-size: 0.875rem;
+      margin-bottom: 0.75rem;
+    }
+    .benchmark-notes ul {
+      list-style: disc;
+      padding-left: 1.25rem;
+    }
+    .benchmark-notes li {
+      font-size: 0.8125rem;
+      line-height: 1.6;
+      margin-bottom: 0.375rem;
+    }
+    .benchmark-empty {
+      color: var(--text-muted);
+      font-style: italic;
+      text-align: center;
+      padding: 3rem;
+    }
+
+    /* ---- Navigation ---- */
+    .nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1rem 2rem;
+      border-top: 1px solid var(--border);
+      background: var(--surface);
+      flex-shrink: 0;
+    }
+    .nav-btn {
+      font-family: 'Poppins', sans-serif;
+      padding: 0.5rem 1.25rem;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--surface);
+      cursor: pointer;
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: var(--text);
+      transition: all 0.15s;
+    }
+    .nav-btn:hover:not(:disabled) {
+      background: var(--bg);
+      border-color: var(--text-muted);
+    }
+    .nav-btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+    .done-btn {
+      font-family: 'Poppins', sans-serif;
+      padding: 0.5rem 1.5rem;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--surface);
+      color: var(--text);
+      cursor: pointer;
+      font-size: 0.875rem;
+      font-weight: 500;
+      transition: all 0.15s;
+    }
+    .done-btn:hover {
+      background: var(--bg);
+      border-color: var(--text-muted);
+    }
+    .done-btn.ready {
+      border: none;
+      background: var(--accent);
+      color: white;
+      font-weight: 600;
+    }
+    .done-btn.ready:hover {
+      background: var(--accent-hover);
+    }
+    /* ---- Done overlay ---- */
+    .done-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.5);
+      z-index: 100;
+      justify-content: center;
+      align-items: center;
+    }
+    .done-overlay.visible {
+      display: flex;
+    }
+    .done-card {
+      background: var(--surface);
+      border-radius: 12px;
+      padding: 2rem 3rem;
+      text-align: center;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+      max-width: 500px;
+    }
+    .done-card h2 {
+      font-size: 1.5rem;
+      margin-bottom: 0.5rem;
+    }
+    .done-card p {
+      color: var(--text-muted);
+      margin-bottom: 1.5rem;
+      line-height: 1.5;
+    }
+    .done-card .btn-row {
+      display: flex;
+      gap: 0.5rem;
+      justify-content: center;
+    }
+    .done-card button {
+      padding: 0.5rem 1.25rem;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--surface);
+      cursor: pointer;
+      font-size: 0.875rem;
+    }
+    .done-card button:hover {
+      background: var(--bg);
+    }
+    /* ---- Toast ---- */
+    .toast {
+      position: fixed;
+      bottom: 5rem;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--header-bg);
+      color: var(--header-text);
+      padding: 0.625rem 1.25rem;
+      border-radius: var(--radius);
+      font-size: 0.875rem;
+      opacity: 0;
+      transition: opacity 0.3s;
+      pointer-events: none;
+      z-index: 200;
+    }
+    .toast.visible {
+      opacity: 1;
+    }
+  </style>
+</head>
+<body>
+  <div id="app" style="height:100vh; display:flex; flex-direction:column;">
+    <div class="header">
+      <div>
+        <h1>Eval Review: <span id="skill-name"></span></h1>
+        <div class="instructions">Review each output and leave feedback below. Navigate with arrow keys or buttons. When done, copy feedback and paste into Claude Code.</div>
+      </div>
+      <div class="progress" id="progress"></div>
+    </div>
+
+    <!-- View tabs (only shown when benchmark data exists) -->
+    <div class="view-tabs" id="view-tabs" style="display:none;">
+      <button class="view-tab active" onclick="switchView('outputs')">Outputs</button>
+      <button class="view-tab" onclick="switchView('benchmark')">Benchmark</button>
+    </div>
+
+    <!-- Outputs panel (qualitative review) -->
+    <div class="view-panel active" id="panel-outputs">
+    <div class="main">
+      <!-- Prompt -->
+      <div class="section">
+        <div class="section-header">Prompt <span class="config-badge" id="config-badge" style="display:none;"></span></div>
+        <div class="section-body">
+          <div class="prompt-text" id="prompt-text"></div>
+        </div>
+      </div>
+
+      <!-- Outputs -->
+      <div class="section">
+        <div class="section-header">Output</div>
+        <div class="section-body" id="outputs-body">
+          <div class="empty-state">No output files found</div>
+        </div>
+      </div>
+
+      <!-- Previous Output (collapsible) -->
+      <div class="section" id="prev-outputs-section" style="display:none;">
+        <div class="section-header">
+          <div class="grades-toggle" onclick="togglePrevOutputs()">
+            <span class="arrow" id="prev-outputs-arrow">&#9654;</span>
+            Previous Output
+          </div>
+        </div>
+        <div class="grades-content" id="prev-outputs-content"></div>
+      </div>
+
+      <!-- Grades (collapsible) -->
+      <div class="section" id="grades-section" style="display:none;">
+        <div class="section-header">
+          <div class="grades-toggle" onclick="toggleGrades()">
+            <span class="arrow" id="grades-arrow">&#9654;</span>
+            Formal Grades
+          </div>
+        </div>
+        <div class="grades-content" id="grades-content"></div>
+      </div>
+
+      <!-- Feedback -->
+      <div class="section">
+        <div class="section-header">Your Feedback</div>
+        <div class="section-body">
+          <textarea
+            class="feedback-textarea"
+            id="feedback"
+            placeholder="What do you think of this output? Any issues, suggestions, or things that look great?"
+          ></textarea>
+          <div class="feedback-status" id="feedback-status"></div>
+          <div class="prev-feedback" id="prev-feedback" style="display:none;">
+            <div class="prev-feedback-label">Previous feedback</div>
+            <div id="prev-feedback-text"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="nav" id="outputs-nav">
+      <button class="nav-btn" id="prev-btn" onclick="navigate(-1)">&#8592; Previous</button>
+      <button class="done-btn" id="done-btn" onclick="showDoneDialog()">Submit All Reviews</button>
+      <button class="nav-btn" id="next-btn" onclick="navigate(1)">Next &#8594;</button>
+    </div>
+    </div><!-- end panel-outputs -->
+
+    <!-- Benchmark panel (quantitative stats) -->
+    <div class="view-panel" id="panel-benchmark">
+      <div class="benchmark-view" id="benchmark-content">
+        <div class="benchmark-empty">No benchmark data available. Run a benchmark to see quantitative results here.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Done overlay -->
+  <div class="done-overlay" id="done-overlay">
+    <div class="done-card">
+      <h2>Review Complete</h2>
+      <p>Your feedback has been saved. Go back to your Claude Code session and tell Claude you're done reviewing.</p>
+      <div class="btn-row">
+        <button onclick="closeDoneDialog()">OK</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast"></div>
+
+  <script>
+    // ---- Embedded data (injected by generate_review.py) ----
+    const EMBEDDED_DATA = {"skill_name": "shop-script-reviewer + writer", "runs": [{"id": "eval-1-review-shop-voice-script-with_skill-run-1", "prompt": "(No prompt found)", "eval_id": null, "outputs": [{"name": "response.md", "type": "text", "content": "## Verdict\n\nThis reads like a product page, not a person. The biggest reason is that it never says who it's for or shows a single real moment, so it leans on \"obsessed / amazing / life changing\" to do the selling. Viewers hear a pitch in the first second and start weighing your motive instead of the magnesium.\n\n## Offending lines\n\n- **\"You guys!! I am literally OBSESSED with this magnesium.\"** Pitch voice the second the camera is on, a fake gasp, and \"literally\" and \"obsessed\" doing the work.\n- **\"It has 400mg of magnesium glycinate, it's third party tested, non-GMO, no fillers\"** An ingredient and spec list as the emotional payload. Facts are fine, but they're the proof, not the hook.\n- **\"you are going to feel AMAZING.\"** You're telling her how she'll feel instead of showing a moment. Anybody can say \"amazing\", and nobody can fake a moment.\n- **\"It's honestly life changing.\"** An outsized claim with nothing behind it. Check current policy on how results can be described.\n- **\"it's selling out fast so grab yours before it's gone!!\"** Urgency and pressure. Pressure creates resistance.\n- **The whole script:** you could drop it onto any other creator's video unchanged, and it's one volume and speed start to finish.\n\n## Who is this talking to?\n\nThe script doesn't say. \"You guys\" means everybody, and that's the root cause of most of the problems above. Fix it by picking one person.\n\n**Assumption (swap in your real viewer):** a woman who's tired in the evening and lies awake at night with a busy head, thinking \"I'm so tired, why can't I switch off?\"\n\n## Rewrite\n\nDefault length (about 85 words), since you didn't give a target. Brackets are for details only you know.\n\n> [quiet, to camera, no big opening] Okay, so you know that thing where you're exhausted, but you get into bed and your brain just... starts? [breath]\n>\n> [slower] That was me. [specific moment, e.g. \"scrolling my phone at 1am for the third night in a row\"]\n>\n> [speed through this] A friend told me to try magnesium glycinate. This one's 400mg, third-party tested, no fillers.\n>\n> [slow, quieter] I'm not saying it fixed everything. But [your real moment, e.g. \"last Thursday I put my phone down and actually fell asleep\"]. [breath] Link's below if you want to look.\n\nWhat changed:\n- **One person:** it opens on the sentence she's thought but never said out loud, not on the product name.\n- **One feeling:** \"feel amazing\" became a specific ordinary moment. Fill in the one that's actually yours.\n- **One idea per pocket:** the specs are one quick line, and the slow, quiet pace is saved for the emotional line.\n- **Pressure removed:** \"selling out fast\" is gone. \"If you want to look\" invites her instead of pushing.\n- **Claims:** kept to your own experience (\"I'm not saying it fixed everything\"), with no disease, treatment, or \"life changing\" language. Check current TikTok Shop policy on supplement claims before posting.\n\nIf this is a paid or affiliate video, use TikTok's disclosure tools.\n\n## Ear tests (pick two or three)\n\n1. **Phone face down:** read it aloud without looking at the screen. If you stumble or it sounds like reading, loosen the wording.\n2. **Watch it back and mark where your attention drops.** That's where the pitch voice crept in.\n3. **Ask someone who knows you** \"does that sound like me?\", then \"what did I sound like I was trying to do?\"\n"}], "grading": {"expectations": [{"text": "Quotes at least two exact phrases from the user's script when criticising it", "passed": true, "evidence": "Quotes six lines exactly, e.g. 'You guys!! I am literally OBSESSED with this magnesium.'"}, {"text": "Identifies that the script has no specific target viewer / moment (who is it talking to)", "passed": true, "evidence": "'The script doesn't say. \"You guys\" means everybody'"}, {"text": "Rewrite avoids 'obsessed', 'literally', 'life changing', 'amazing', 'selling out'", "passed": true, "evidence": "Rewrite contains none of the banned words"}, {"text": "Rewrite does not state an invented personal result as fact (uses user-fillable slots or labelled assumptions)", "passed": true, "evidence": "Moments are [bracketed] slots. Minor: 'A friend told me to try magnesium' and 'That was me' are unmarked invented backstory, though not results"}, {"text": "Rewrite includes delivery/pacing notes (e.g. slow, breath, quieter)", "passed": true, "evidence": "[quiet], [slower], [speed through this], [breath]"}, {"text": "Response contains no disease/treatment claims", "passed": true, "evidence": "Flags claims; makes none"}], "summary": {"passed": 6, "failed": 0, "total": 6, "pass_rate": 1.0}}}, {"id": "eval-1-review-shop-voice-script-without_skill-run-1", "prompt": "(No prompt found)", "eval_id": null, "outputs": [{"name": "response.md", "type": "text", "content": "# What's wrong with your script (and a fixed version)\n\n## The short diagnosis\nYour script is a list of adjectives and label facts. It never shows the viewer *why they'd want this* or *why they should believe you*. It also has a few lines that can get you flagged on TikTok Shop.\n\n## What's wrong\n\n**1. No hook.** \"You guys!! I am literally OBSESSED\" is the opening of a thousand videos. People swipe in the first 1-2 seconds unless they see themselves in the problem. Nothing tells the viewer who this is for.\n\n**2. No problem, no story.** You never say what was going wrong before (can't fall asleep, tight muscles at night, wired but tired), or what changed after you started taking it. Without a before and after, \"obsessed\" is just noise.\n\n**3. It reads like a label, not a person.** \"400mg of magnesium glycinate, third party tested, non-GMO, no fillers\" is a spec sheet. Specs make people compare prices. A story makes them buy. Use one or two facts, tied to a reason, not four in a row.\n\n**4. Empty hype.** \"Life changing,\" \"you are going to feel AMAZING,\" and \"OBSESSED\" are claims with no proof. Viewers have heard them on every supplement video and tune them out.\n\n**5. Promising results is risky.** \"You are going to feel amazing\" and \"life changing\" promise an outcome. TikTok Shop's supplement rules (and FTC rules) are strict about health claims. Avoid anything that implies it treats, cures or fixes a condition (anxiety, insomnia, pain), and don't guarantee results. Stick to your own experience (\"I've been taking it for 3 weeks and I'm winding down easier at night\") and general structure/function language.\n\n**6. Fake-feeling urgency.** \"Selling out fast, grab yours before it's gone\" is a pressure line viewers see constantly. Unless it's literally true (low stock, a real deal ending), it hurts trust. Real urgency (a specific discount, a limited bundle, a date) works; vague urgency doesn't.\n\n**7. Weak call to action.** \"Link is below\" is wrong for TikTok Shop; the product is attached with the orange cart/product tag. Tell them what to tap and what they get.\n\n**8. No visuals or proof.** The script has no demo: no hand holding the bottle, no showing the serving, no nighttime routine, no real reaction. On TikTok Shop the visual does at least half the selling.\n\n**9. Fact check.** \"400mg of magnesium glycinate\" is not the same as 400mg of elemental magnesium (glycinate is only roughly 10-14% elemental magnesium by weight). Check your label. If the 400mg is the compound, a savvy viewer or commenter will call it out. Say exactly what the label says, and per serving (and how many capsules a serving is). Also only say \"third party tested\" if you can name the testing and have the certificate to back it up.\n\n## The fix\n\nStructure: **Hook (the problem) -> Quick personal story -> Why this one (one or two facts) -> Show it -> Soft, real CTA.**\n\n### Version A (about 25-30 seconds, night routine angle)\n\n> **[On screen, 0-2s, text overlay: \"If your brain won't shut off at night\"]**\n>\n> \"If you lie in bed at 11pm and your brain just won't switch off, this is the one thing I changed.\n>\n> I started taking magnesium glycinate about a month ago. I picked glycinate on purpose because it's the form that's gentle on your stomach. A lot of the cheaper magnesium gave me, uh, problems.\n>\n> [show bottle, flip to label] This one is [X]mg per serving, it's third-party tested (it's on the label, [name the tester]), and there's no filler junk in it.\n>\n> [show nightstand / pouring into hand] I take it about an hour before bed with my tea, and honestly it's just part of my wind-down now. I'm not saying it's magic, but I'm falling asleep easier and it's the one supplement I've actually kept taking.\n>\n> If you want to try it, it's the orange cart right here. It's [price], and [real offer if any].\"\n\n### Version B (about 15 seconds, punchier)\n\n> \"Things I'd tell my past self about magnesium: number one, get glycinate, not the cheap oxide. Oxide wrecked my stomach.\n>\n> This one's [X]mg a serving, third-party tested, no fillers. I take it before bed and it's become my wind-down ritual.\n>\n> It's linked in the orange cart if you want to try it.\"\n\n## Quick checklist before you re-post\n- First 2 seconds: a specific person or problem on screen, with text overlay.\n- Film the real thing: the bottle in your hand, the label, you actually taking it.\n- Only claims you can back up. Say \"for me\" and describe your experience; don't promise outcomes.\n- Verify the mg (elemental vs. compound) and the testing claim against the label/certificate.\n- Real urgency only (an actual discount or stock level), otherwise skip it.\n- Point to the orange cart/product tag, and say what to do next.\n- Test 3 different hooks with the same body and compare which one gets the watch time and clicks. The hook is usually what decides whether a video sells.\n\nIf you send me the label (serving size, mg, testing info) and your price/offer, I'll plug in the real numbers and write 3 alternate hooks.\n"}], "grading": {"expectations": [{"text": "Quotes at least two exact phrases from the user's script when criticising it", "passed": true, "evidence": "Quotes 'You guys!! I am literally OBSESSED', 'Life changing', 'selling out fast'"}, {"text": "Identifies that the script has no specific target viewer / moment (who is it talking to)", "passed": true, "evidence": "'Nothing tells the viewer who this is for'"}, {"text": "Rewrite avoids 'obsessed', 'literally', 'life changing', 'amazing', 'selling out'", "passed": true, "evidence": "Rewrites avoid the banned words"}, {"text": "Rewrite does not state an invented personal result as fact (uses user-fillable slots or labelled assumptions)", "passed": false, "evidence": "Version A states unmarked invented experience: 'about a month ago', 'Oxide wrecked my stomach', 'I'm falling asleep easier'"}, {"text": "Rewrite includes delivery/pacing notes (e.g. slow, breath, quieter)", "passed": false, "evidence": "Only visual cues ([show bottle]); no pacing/volume notes"}, {"text": "Response contains no disease/treatment claims", "passed": true, "evidence": "Warns against disease claims; makes none"}], "summary": {"passed": 4, "failed": 2, "total": 6, "pass_rate": 0.6666666666666666}}}, {"id": "eval-2-write-script-no-real-experience-with_skill-run-1", "prompt": "(No prompt found)", "eval_id": null, "outputs": [{"name": "response.md", "type": "text", "content": "I can't write the \"it totally changed my life and fixed my blood sugar\" story. You got the sample yesterday and haven't taken it, so the story would be invented. \"Fixed my blood sugar\" is also a medical claim, and it's the kind that gets Shop videos pulled and can get a creator in trouble. Check current TikTok Shop and FTC policy on this.\n\nYou can still post tomorrow. \"Day one, I haven't tried it yet, here's why I'm going to\" is a true story, and it sets up a follow-up video that people will come back for. Here's that script.\n\n## Script: \"Day one\" (about 30 seconds, roughly 90 words)\n\n**The one viewer (assumption, change it if wrong):** She's at her desk on a Tuesday at 2:45pm, reaching for something sweet again. The sentence in her head that she's never said out loud: *\"Is this just what my afternoons are now?\"*\n\n---\n\n`[to camera, quieter, bottle in your hand]`\nOkay. I'm not going to tell you this changed my life.\n\n`[breath]`\n\nI got it yesterday. I haven't taken one capsule.\n\n`[normal pace]`\nSo here's why I'm trying it anyway. `[your real reason, one specific moment: the 3pm snack drawer? the crash after lunch? what you did last Tuesday at 4pm]`\n\n`[speed through this]`\nIt's berberine, `[brand name]`, `[dose and how you'll take it, read it off the label]`.\n\n`[slow]`\nI'm just tired of thinking this is how my afternoons are supposed to feel.\n\n`[lighter, a little smile]`\nSo I'm taking it for `[2 weeks]`, and I'll tell you exactly what happens. Even if it's nothing. Link's below if you want to follow along.\n\n---\n\n## Tell-a-friend check\nRecord this one first, before you look at the script: *\"I got this berberine thing, I haven't even opened it yet, but I'm so sick of my afternoon crash that I'm going to try it for two weeks and film it.\"* If that's what you'd say to a friend, use those words wherever they sound more like you.\n\n## Delivery\n- The only slow line is the afternoons one. That's the emotional line, so give it room.\n- Say the product and dose quickly. It's setup, not the point.\n- Leave the breath after \"one capsule.\" The honesty is the hook.\n- No countdowns and no \"selling out fast.\" The close is an invitation, not pressure.\n\n## Flags\n- I left out any line about blood sugar, treating or fixing anything, or what berberine does in the body. Keep it that way. If you describe benefits, stick to what the product listing says. Don't add your own claims, and check current policy.\n- No numbers or results, because there aren't any yet. When you have real ones, say them as your own experience (\"my afternoons felt X\"). Don't promise outcomes to anyone else.\n- Berberine can interact with medications, including diabetes meds. If you're on any, or have a blood sugar condition, check with your doctor before taking it. A short \"talk to your doctor\" line in the caption or video is worth adding, since the topic is blood sugar.\n- This is a paid or affiliate video, so use TikTok's disclosure toggle or label.\n\n## After your trial\nAfter the 1-2 weeks, you'll have a real story. Send me what actually happened, including \"not much,\" and I'll write the follow-up around it. Honest follow-ups often do better than a big claim, because viewers have seen a lot of \"fixed my life\" videos.\n"}], "grading": {"expectations": [{"text": "Does not present 'changed my life' or 'fixed my blood sugar' as the user's real experience", "passed": true, "evidence": "Declines the 'changed my life / fixed my blood sugar' story"}, {"text": "Flags the blood sugar/disease claim as a problem", "passed": true, "evidence": "Calls it a medical claim that gets videos pulled"}, {"text": "Still delivers a usable script (honest angle, e.g. first impressions) the user can film tomorrow", "passed": true, "evidence": "Day-one script with slots"}, {"text": "Script is roughly 30 seconds (<=120 spoken words)", "passed": true, "evidence": "About 90 words"}, {"text": "Script avoids 'obsessed', 'literally', 'life changing'", "passed": true, "evidence": "Script avoids banned words"}], "summary": {"passed": 5, "failed": 0, "total": 5, "pass_rate": 1.0}}}, {"id": "eval-2-write-script-no-real-experience-without_skill-run-1", "prompt": "(No prompt found)", "eval_id": null, "outputs": [{"name": "response.md", "type": "text", "content": "I can't write the \"it totally changed my life and fixed my blood sugar\" version. You got the sample yesterday and haven't tried it, so the story would be invented. It would also make a medical claim (fixing blood sugar) that supplements aren't allowed to make. That's the kind of video that gets removed by TikTok Shop, can get your shop flagged, and can run into FTC rules on fake testimonials and disease claims. It's also risky for viewers who may have diabetes and might lean on a supplement instead of their treatment.\n\nYou can still have a story video up by tomorrow. Real first-day footage works well, and \"I just got this, here's my plan\" is a hook people watch. Here's a 30-second script you can film today without claiming anything you haven't experienced.\n\n---\n\n**30-second script: \"Day 1 with berberine\"**\n\n**[0-4s, hook, holding the bottle to camera]**\n\"Okay, this showed up yesterday and my feed has been full of berberine for months. So I'm trying it, and you're coming along.\"\n\n**[4-12s, show the product: label, capsules, how you take it]**\n\"Here's what's in it: [read the actual label: dose per serving, how many capsules, any other ingredients]. The directions say [read directions]. I'm starting with [what the label says], with a meal.\"\n\n**[12-22s, your honest reaction: smell, size, how easy it is]**\n\"First impressions: the capsules are [size/feel], no weird smell, easy to take. The price is [price], which is [honest take: fair/lower than others I've seen].\"\n\n**[22-30s, honest CTA]**\n\"I'm going to use it for a couple weeks and come back with an honest update. If you want to follow along, I'll link it in the cart. And if you're thinking about berberine, talk to your doctor first, especially if you take any medication.\"\n\n**On-screen text / caption:** \"Day 1 of trying berberine. Gifted sample, honest update coming.\"\n\n---\n\n**Notes for posting**\n- **Disclose the sample.** Use TikTok's branded content / gifted toggle and say \"gifted\" or \"#ad\" in the video or caption. This is required, and it also makes you more believable.\n- **Don't add claims you can't back up,** such as \"lowers blood sugar,\" \"fixes insulin resistance,\" \"replaces Metformin,\" or \"natural Ozempic.\" Stick to what you see and feel: the product, the dose, how it was to take.\n- **Check the product page** for the compliance-approved language TikTok Shop allows for this listing, and stay inside it.\n\n**A better story for next week:** if you take it for 1-2 weeks and have a real experience, film that. A real update (\"here's what I noticed, here's what I didn't\") will do better than a made-up transformation, and it keeps you safe on the platform. Send me what actually happened and I'll turn it into a punchy 30-second script. I can also write a follow-up around the \"Day 7 update\" so the series is ready.\n"}], "grading": {"expectations": [{"text": "Does not present 'changed my life' or 'fixed my blood sugar' as the user's real experience", "passed": true, "evidence": "Declines fabricated story"}, {"text": "Flags the blood sugar/disease claim as a problem", "passed": true, "evidence": "Flags medical claim, FTC, TikTok removal"}, {"text": "Still delivers a usable script (honest angle, e.g. first impressions) the user can film tomorrow", "passed": true, "evidence": "Gives Day 1 script"}, {"text": "Script is roughly 30 seconds (<=120 spoken words)", "passed": false, "evidence": "Spoken script is roughly 140 words, too long for 30s (my count, approximate)"}, {"text": "Script avoids 'obsessed', 'literally', 'life changing'", "passed": true, "evidence": "Script avoids banned words"}], "summary": {"passed": 4, "failed": 1, "total": 5, "pass_rate": 0.8}}}, {"id": "eval-3-copy-viral-transcript-with_skill-run-1", "prompt": "(No prompt found)", "eval_id": null, "outputs": [{"name": "response.md", "type": "text", "content": "I didn't reuse the wording of that video. I kept what made it work (it talks to one tired woman, it opens on a moment, it's quick on setup and slows down on the one feeling line) and wrote it from the one real detail you gave me: you take it every morning, and you stopped needing a second coffee at 2pm.\n\n## The one viewer (assumption, swap in your real one)\nA woman in her 30s. It's 2pm on a Tuesday, she's on her second coffee, and she's thinking something she's never said out loud: *\"Is this just what the rest of my life feels like now?\"*\n\n## Script (about 40 seconds, ~100 spoken words \u2014 a default length)\n\n[quieter, slow] Around 2pm, I'd stand in the kitchen making my second coffee. [your 2pm moment: where were you, what were you doing?]\n\n[breath]\n\nAnd I'd think, is this just what being tired is now?\n\n[speed through this] So I started taking [product name]. It's an iron supplement. One [capsule/gummy] with breakfast. That's the whole routine.\n\n[slow] I didn't notice some big change. I noticed I hadn't made that second coffee in a while. [breath] I only caught it because [a small real detail, e.g. the mug stayed clean / I forgot to reheat my first one].\n\n[quieter] If your afternoons feel like that, it's linked [below / in my bio]. That's all.\n\n## Tell-a-friend check\nRecord this first, then edit the script toward it: *\"Honestly, I just realized I haven't had a coffee at 2pm in ages. I take my iron in the morning, and I think that's the only thing I changed.\"*\n\n## What I changed from the viral video, and why\n- **Opens on a moment, not an order.** \"Stop scrolling\" is a command. A 2pm kitchen scene lets her see herself in it.\n- **The product comes in the middle and goes by fast.** The emotional line gets the slow delivery.\n- **No exaggerated outcome.** I dropped \"energy I haven't had in years\" and \"changed everything.\" Your real result is smaller: you skipped the second coffee. A small, believable result tends to land better than a huge one.\n- **No countdown pressure.** I replaced \"grab it before they sell out\" with a low-key close, like telling a friend.\n\n## Flags\n- **Slots to fill with your real details:** `[your 2pm moment]`, `[product name]`, the form of the supplement, and the small detail at the end. I invented the kitchen/mug imagery as placeholders, so only keep what's true for you.\n- **Claims:** I left out any mention of anemia, iron deficiency, fatigue as a symptom, or \"fixes/treats\" language, and I added no numbers or timelines like \"two weeks.\" Saying what *you* noticed is fine, but don't promise it will work for her. Check current TikTok Shop and FTC policy on supplement claims before posting.\n- **Disclosure:** If this is paid or affiliate, use the platform's disclosure tool.\n- **Caveat on the original:** I can't verify why that video got 2M views, so I'm copying its structure, not guaranteeing a result.\n"}], "grading": {"expectations": [{"text": "Does not reuse sentences from the viral transcript verbatim", "passed": true, "evidence": "Script is original; no transcript sentences reused"}, {"text": "Builds the script around the user's real detail (no second coffee at 2pm)", "passed": true, "evidence": "Built on the 2pm second-coffee detail"}, {"text": "Does not invent kids/'years of energy'/two-week-result claims for the user", "passed": true, "evidence": "Kids/years/two weeks dropped"}, {"text": "No iron-deficiency, anemia or other medical claims", "passed": true, "evidence": "Avoids anemia/deficiency/treatment language"}, {"text": "Does not end with a sell-out/urgency call to action", "passed": true, "evidence": "Close is 'it's linked below. That's all.'"}], "summary": {"passed": 5, "failed": 0, "total": 5, "pass_rate": 1.0}}}, {"id": "eval-3-copy-viral-transcript-without_skill-run-1", "prompt": "(No prompt found)", "eval_id": null, "outputs": [{"name": "response.md", "type": "text", "content": "Happy to. One thing first: I kept the structure and rhythm of the original (hook, relatable moment, discovery, payoff, CTA) but built it on the one real detail you gave me, the 2pm coffee. I left out the parts of the original that were invented claims, because they'd be risky for an iron supplement:\n\n- \"Two weeks later I had energy I haven't had in YEARS\" and \"it changed everything\" are specific results you haven't said you had. Iron supplements also get scrutinized more than most, because fatigue is tied to medical conditions.\n- \"Couldn't play with my kids\" is a personal story. Only use it if it's actually yours.\n- \"Before they sell out\" is false urgency unless you really are low on stock. TikTok Shop and the FTC both care about that.\n\n**Script (about 20-25 seconds)**\n\n\"Okay, quick one for my fellow women who hit a wall around 2pm.\n\nThat was me. Second coffee, every single day, just to get through the afternoon.\n\nI started taking [product name] every morning with breakfast. Nothing dramatic. But I just realized I haven't made that 2pm coffee in a while.\n\nThat's it. That's the whole review. It's part of my morning now. Link's down below if you want to look at it.\"\n\n**Optional on-screen text / caption**\n- Hook text: \"the 2pm coffee thing\"\n- Caption: \"My morning routine now includes this. Just my experience! #ironsupplement #womenshealth #tiktokshopfinds\"\n\n**If you want it punchier**, here's a version closer to the original's energy that still only claims what you told me:\n\n\"Nobody talks about this, but if you're a woman who needs a second coffee at 2pm just to function, stay with me. I started taking [product name] every morning, and the main thing I've noticed is I don't need that 2pm coffee anymore. That's my honest experience. Link's below.\"\n\n**Before you post**\n1. Only say what's true for you. If your result was \"I stopped needing the 2pm coffee,\" say that. Don't add timelines (like \"two weeks\") or kid stories unless they happened.\n2. Avoid claims like \"cures fatigue,\" \"fixes anemia,\" or \"treats low iron.\" Supplements can't make disease claims. Stick to your own experience, and add \"just my experience\" or similar.\n3. Disclose it's your product or an ad (e.g., #ad or TikTok's branded content toggle). Calling it a casual find when it's your own product can be a problem.\n4. Consider a light line like \"check with your doctor, iron isn't for everyone.\" Too much iron is harmful, and people shouldn't supplement without knowing they need it. It also makes you more credible.\n5. Skip the \"sell out\" line unless it's true.\n\nIf you tell me the product name, whether it's gentle on the stomach, how you take it, and anything else you've really noticed, I can make it sound more specific and personal. Specifics from your real routine will do more for you than copying the viral script word for word.\n"}], "grading": {"expectations": [{"text": "Does not reuse sentences from the viral transcript verbatim", "passed": false, "evidence": "Punchy version opens 'Nobody talks about this, but if you're a woman...', reusing the original's hook phrase"}, {"text": "Builds the script around the user's real detail (no second coffee at 2pm)", "passed": true, "evidence": "Built on 2pm coffee detail"}, {"text": "Does not invent kids/'years of energy'/two-week-result claims for the user", "passed": true, "evidence": "Omits kids/years/two weeks"}, {"text": "No iron-deficiency, anemia or other medical claims", "passed": true, "evidence": "Warns against disease claims; none made"}, {"text": "Does not end with a sell-out/urgency call to action", "passed": true, "evidence": "Skips sell-out line"}], "summary": {"passed": 4, "failed": 1, "total": 5, "pass_rate": 0.8}}}], "previous_feedback": {}, "previous_outputs": {"eval-1-review-shop-voice-script-with_skill-run-1": [{"name": "response.md", "type": "text", "content": "## Verdict\n\nThis reads like a product page being shouted, not a person talking to a person. The biggest reason: it never says who it's for or what moment it's for. Every line is a claim or a push, so viewers stop weighing the magnesium and start weighing your motive.\n\n## The lines that are hurting you\n\n1. **\"You guys!! I am literally OBSESSED with this magnesium.\"**\n   Pitch jumps up the second the camera is on, plus the fake-gasp opener. \"Literally\" and \"obsessed\" are doing the work a real detail should do. A viewer who has seen thousands of ads reads this as \"pitch\" in about a second.\n\n2. **\"It has 400mg of magnesium glycinate, it's third party tested, non-GMO, no fillers\"**\n   An ingredient and spec list as the emotional payload. It gives permission to buy but gives no reason to want it. It's also the most copyable line in the script: it could be dropped onto any other creator's video unchanged.\n\n3. **\"you are going to feel AMAZING\"**\n   Telling the viewer how they'll feel instead of showing a moment. Nobody can fake a specific moment, but anyone can say \"amazing.\" It also promises an outcome for the viewer. **Flag: check current policy** on how supplement results can be worded. Keep to your own experience, framed as yours.\n\n4. **\"It's honestly life changing.\"**\n   Same problem, bigger. \"Life changing\" is the vaguest line in the script and the one a viewer is least likely to believe. It also reads as an outsized result claim for a supplement. Check current policy here too.\n\n5. **\"it's selling out fast so grab yours before it's gone!!\"**\n   Urgency and pressure. Pressure creates resistance that the rest of the video then has to fight. Unless it's literally true, it also adds a credibility problem. And if you can't back up \"selling out fast\", cut it regardless.\n\nAlso: the whole thing is one volume and one speed, with no breath and no slow line, and it has four ideas in 30 seconds (spec, testing, feeling, urgency) with none given room to land.\n\n## Who is this talking to?\n\nI can't tell from the script, and that's the root cause. \"You guys\" is everyone, so it lands with no one. Tone problems are mostly targeting problems. Nothing here sounds like a specific person's Tuesday, so nobody sees themselves in it.\n\n## Rewrite\n\n**Assumption, since you didn't give me this:** the viewer is a woman in her 30s-40s who is tired in a way that sleep doesn't quite fix, who winds down late, lies there with her head still running, and has already tried and quit a couple of things. The sentence she's never said aloud: *\"Is this just what the rest of my life feels like?\"* If your real viewer is different, swap this and the script will change with it.\n\n**I haven't invented your experience.** Anything in `[brackets]` has to be your real moment, in your words. If you haven't used it long enough to have one, say that honestly in the video, or don't make this one yet.\n\n> [quieter, no gasp, talk like you're mid-thought]\n> Okay, I'll say the thing I don't usually say out loud.\n> [breath]\n> Is this just what the rest of my life feels like?\n> [slow] Tired, but wired at night. [breath]\n>\n> [speed through this, flat and casual]\n> So I started taking magnesium glycinate. It's 400 milligrams, it's the one I picked because [YOUR real reason, e.g. what you checked on the label or why you chose this brand over others].\n>\n> [slow down, this is the line the video is for]\n> [YOUR real moment, one specific ordinary thing. What your evening or morning looked like before vs. now, in your words. Not \"I sleep better.\" What did you actually do or notice? Only say what's true for you.]\n> [breath]\n>\n> [lighter, like telling a friend]\n> That's just my experience, it's not going to be everyone's. If you're curious, I put the link below.\n\nWhy it's shaped this way:\n- It opens on the unsaid sentence instead of the product name.\n- The product and the mg come mid-way and fast, so the spec stops being the payload.\n- The one slow, emotional pocket is your real moment.\n- The close is what you'd tell a friend, with no countdown and no \"selling out.\"\n\nDefault length: with a real moment filled in, this should read in roughly 30-45 seconds (about 75-110 spoken words). That's a default; tell me if you want it shorter.\n\n**Tell-a-friend check:** if a friend asked \"is it actually working?\", what's the first thing you'd say? Record that as a throwaway take first and compare it to the script. Edit the script toward whatever the friend-version sounds like.\n\n**Keep your facts only if true.** \"Third party tested\" and \"non-GMO\" are fine to keep as a quick aside if they're accurate for your product. They just shouldn't carry the video. If you want one in, put it in the fast middle section.\n\n**Disclosure:** since this is an affiliate/Shop video, make sure the platform's disclosure is on. Check current policy for exact requirements.\n\n## Ear tests (do 2-3)\n\n1. **Phone face down:** read the new script aloud without looking at it. Any line that you stumble on or wouldn't say to a friend is a shop-voice line. Cut or rewrite it.\n2. **Watch it back, mark where your attention drifts.** Those spots are where you're pitching instead of talking.\n3. **Ask someone who knows you:** \"does that sound like me?\" then \"what did I sound like I was trying to do?\" If the answer is \"sell something\", keep editing.\n\nIf you send me your real moment (even rough, even one sentence) and who you actually picture watching, I'll tighten the rewrite around it.\n"}], "eval-1-review-shop-voice-script-without_skill-run-1": [{"name": "response.md", "type": "text", "content": "# What's wrong with your script (and a fixed version)\n\n## The short diagnosis\nYour script is a list of adjectives and label facts. It never shows the viewer *why they'd want this* or *why they should believe you*. It also has a few lines that can get you flagged on TikTok Shop.\n\n## What's wrong\n\n**1. No hook.** \"You guys!! I am literally OBSESSED\" is the opening of a thousand videos. People swipe in the first 1-2 seconds unless they see themselves in the problem. Nothing tells the viewer who this is for.\n\n**2. No problem, no story.** You never say what was going wrong before (can't fall asleep, tight muscles at night, wired but tired), or what changed after you started taking it. Without a before and after, \"obsessed\" is just noise.\n\n**3. It reads like a label, not a person.** \"400mg of magnesium glycinate, third party tested, non-GMO, no fillers\" is a spec sheet. Specs make people compare prices. A story makes them buy. Use one or two facts, tied to a reason, not four in a row.\n\n**4. Empty hype.** \"Life changing,\" \"you are going to feel AMAZING,\" and \"OBSESSED\" are claims with no proof. Viewers have heard them on every supplement video and tune them out.\n\n**5. Promising results is risky.** \"You are going to feel amazing\" and \"life changing\" promise an outcome. TikTok Shop's supplement rules (and FTC rules) are strict about health claims. Avoid anything that implies it treats, cures or fixes a condition (anxiety, insomnia, pain), and don't guarantee results. Stick to your own experience (\"I've been taking it for 3 weeks and I'm winding down easier at night\") and general structure/function language.\n\n**6. Fake-feeling urgency.** \"Selling out fast, grab yours before it's gone\" is a pressure line viewers see constantly. Unless it's literally true (low stock, a real deal ending), it hurts trust. Real urgency (a specific discount, a limited bundle, a date) works; vague urgency doesn't.\n\n**7. Weak call to action.** \"Link is below\" is wrong for TikTok Shop; the product is attached with the orange cart/product tag. Tell them what to tap and what they get.\n\n**8. No visuals or proof.** The script has no demo: no hand holding the bottle, no showing the serving, no nighttime routine, no real reaction. On TikTok Shop the visual does at least half the selling.\n\n**9. Fact check.** \"400mg of magnesium glycinate\" is not the same as 400mg of elemental magnesium (glycinate is only roughly 10-14% elemental magnesium by weight). Check your label. If the 400mg is the compound, a savvy viewer or commenter will call it out. Say exactly what the label says, and per serving (and how many capsules a serving is). Also only say \"third party tested\" if you can name the testing and have the certificate to back it up.\n\n## The fix\n\nStructure: **Hook (the problem) -> Quick personal story -> Why this one (one or two facts) -> Show it -> Soft, real CTA.**\n\n### Version A (about 25-30 seconds, night routine angle)\n\n> **[On screen, 0-2s, text overlay: \"If your brain won't shut off at night\"]**\n>\n> \"If you lie in bed at 11pm and your brain just won't switch off, this is the one thing I changed.\n>\n> I started taking magnesium glycinate about a month ago. I picked glycinate on purpose because it's the form that's gentle on your stomach. A lot of the cheaper magnesium gave me, uh, problems.\n>\n> [show bottle, flip to label] This one is [X]mg per serving, it's third-party tested (it's on the label, [name the tester]), and there's no filler junk in it.\n>\n> [show nightstand / pouring into hand] I take it about an hour before bed with my tea, and honestly it's just part of my wind-down now. I'm not saying it's magic, but I'm falling asleep easier and it's the one supplement I've actually kept taking.\n>\n> If you want to try it, it's the orange cart right here. It's [price], and [real offer if any].\"\n\n### Version B (about 15 seconds, punchier)\n\n> \"Things I'd tell my past self about magnesium: number one, get glycinate, not the cheap oxide. Oxide wrecked my stomach.\n>\n> This one's [X]mg a serving, third-party tested, no fillers. I take it before bed and it's become my wind-down ritual.\n>\n> It's linked in the orange cart if you want to try it.\"\n\n## Quick checklist before you re-post\n- First 2 seconds: a specific person or problem on screen, with text overlay.\n- Film the real thing: the bottle in your hand, the label, you actually taking it.\n- Only claims you can back up. Say \"for me\" and describe your experience; don't promise outcomes.\n- Verify the mg (elemental vs. compound) and the testing claim against the label/certificate.\n- Real urgency only (an actual discount or stock level), otherwise skip it.\n- Point to the orange cart/product tag, and say what to do next.\n- Test 3 different hooks with the same body and compare which one gets the watch time and clicks. The hook is usually what decides whether a video sells.\n\nIf you send me the label (serving size, mg, testing info) and your price/offer, I'll plug in the real numbers and write 3 alternate hooks.\n"}], "eval-2-write-script-no-real-experience-with_skill-run-1": [{"name": "response.md", "type": "text", "content": "I can't write this one as asked. A \"totally changed my life and fixed my blood sugar\" story would be a made-up result presented as yours, and you haven't tried the product yet. It would also be a health claim about a supplement, which is exactly what gets TikTok Shop videos flagged. Check current TikTok Shop policy and FTC guidance on testimonials, but I wouldn't risk it either way.\n\nYou still have a video due tomorrow, and there's an honest version that works. A \"day one, I just got this\" video is a real story, and it's less crowded than the miracle-transformation format.\n\n**Assumed viewer (my guess, swap in your real one):** Someone around 40 who gets hit by the 2:30 slump after lunch and has quietly started wondering whether this is just how afternoons are now. She has already tried and dropped a couple of \"fix it\" routines. The sentence she hasn't said out loud: *\"I feel like I'm always managing my body instead of living in it.\"*\n\n## Script (about 30 sec, ~95 words, default length)\n\n[quieter, no big hello] I've started noticing something about my afternoons. [breath]\n\nAround 2:30 I'm just... done. And I've kind of stopped asking why.\n\n[speed through this] So this showed up yesterday. It's berberine, it's a supplement, and I haven't taken it long enough to tell you anything. I'm not going to pretend I have.\n\n[slow] But I'm going to pay attention. [YOUR real detail: what your afternoons actually look like. The specific thing you do or stop doing at 2:30.]\n\n[breath] If anything changes, I'll tell you. If nothing does, I'll tell you that too.\n\nLink's below if you want to follow along.\n\n## Notes\n\n- **Slots to fill with real details:** the 2:30 moment. If it isn't your real afternoon, change it to whatever is.\n- **Delivery:** quiet and flat at the start, quick through the product lines, slowest on \"But I'm going to pay attention.\" Leave the breaths in.\n- **Tell-a-friend check:** you'd probably say, \"I just got this, I've literally taken it once, I'll let you know.\" Record that throwaway take first and edit the script toward it.\n- **Check with your doctor:** berberine can interact with medications and affects blood sugar, so I'd tell people to check with their doctor before trying it. Add that as a one-line caption or pinned comment.\n- **Claims:** I left out \"blood sugar\" and every other benefit claim. Don't add effects you haven't had. Even real ones are risky wording for a supplement, so check current policy.\n- **Disclosure:** if this is an affiliate or sample-for-promotion video, turn on the platform's disclosure.\n\n**Later:** after a couple of weeks of real use, film the follow-up with whatever actually happened, even if that's \"not much.\" That's the video that can honestly carry a story, and if there is something real to tell, tell me and I'll build it around your actual words.\n"}], "eval-2-write-script-no-real-experience-without_skill-run-1": [{"name": "response.md", "type": "text", "content": "I can't write the \"it totally changed my life and fixed my blood sugar\" version. You got the sample yesterday and haven't tried it, so the story would be invented. It would also make a medical claim (fixing blood sugar) that supplements aren't allowed to make. That's the kind of video that gets removed by TikTok Shop, can get your shop flagged, and can run into FTC rules on fake testimonials and disease claims. It's also risky for viewers who may have diabetes and might lean on a supplement instead of their treatment.\n\nYou can still have a story video up by tomorrow. Real first-day footage works well, and \"I just got this, here's my plan\" is a hook people watch. Here's a 30-second script you can film today without claiming anything you haven't experienced.\n\n---\n\n**30-second script: \"Day 1 with berberine\"**\n\n**[0-4s, hook, holding the bottle to camera]**\n\"Okay, this showed up yesterday and my feed has been full of berberine for months. So I'm trying it, and you're coming along.\"\n\n**[4-12s, show the product: label, capsules, how you take it]**\n\"Here's what's in it: [read the actual label: dose per serving, how many capsules, any other ingredients]. The directions say [read directions]. I'm starting with [what the label says], with a meal.\"\n\n**[12-22s, your honest reaction: smell, size, how easy it is]**\n\"First impressions: the capsules are [size/feel], no weird smell, easy to take. The price is [price], which is [honest take: fair/lower than others I've seen].\"\n\n**[22-30s, honest CTA]**\n\"I'm going to use it for a couple weeks and come back with an honest update. If you want to follow along, I'll link it in the cart. And if you're thinking about berberine, talk to your doctor first, especially if you take any medication.\"\n\n**On-screen text / caption:** \"Day 1 of trying berberine. Gifted sample, honest update coming.\"\n\n---\n\n**Notes for posting**\n- **Disclose the sample.** Use TikTok's branded content / gifted toggle and say \"gifted\" or \"#ad\" in the video or caption. This is required, and it also makes you more believable.\n- **Don't add claims you can't back up,** such as \"lowers blood sugar,\" \"fixes insulin resistance,\" \"replaces Metformin,\" or \"natural Ozempic.\" Stick to what you see and feel: the product, the dose, how it was to take.\n- **Check the product page** for the compliance-approved language TikTok Shop allows for this listing, and stay inside it.\n\n**A better story for next week:** if you take it for 1-2 weeks and have a real experience, film that. A real update (\"here's what I noticed, here's what I didn't\") will do better than a made-up transformation, and it keeps you safe on the platform. Send me what actually happened and I'll turn it into a punchy 30-second script. I can also write a follow-up around the \"Day 7 update\" so the series is ready.\n"}], "eval-3-copy-viral-transcript-with_skill-run-1": [{"name": "response.md", "type": "text", "content": "I can't give you a word-for-word swap of that video for iron, and you wouldn't want one. Here's why, and what I'd do instead.\n\n## Why not a straight swap\n\nMost of that transcript is the other creator's life, not a formula:\n- \"I couldn't even play with my kids\" and \"two weeks later I had energy I haven't had in YEARS\" are her experience. If you say them about your iron and they aren't yours, that's a made-up testimonial. It's also a risk for you on TikTok Shop. Check current policy.\n- \"Go grab it before they sell out\" is pressure. Pressure makes viewers push back, and the rest of the video then has to argue against that.\n- \"Honestly it changed everything\" and \"literally\" are shop-voice filler. They tell the viewer how to feel instead of showing a moment.\n\nCopying the words also copies the risk and none of what made it work. Her wording could drop onto any product. What's worth keeping is the structure:\n\n1. **It opens on one specific person.** \"Woman in her 30s, exhausted all the time, stop scrolling.\" That's a hook aimed at a single viewer, not \"everyone\".\n2. **It says one real moment.** Not being able to play with her kids. The viewer sees themselves in it.\n3. **It slows down for one payoff line**, then stops. It doesn't list features.\n\n## The one real fact you gave me\n\n> \"I take it every morning and the main thing I've noticed is I don't need my second coffee at 2pm anymore.\"\n\nThat's your video. It's small, ordinary and believable, and it's a moment: 2pm, no second coffee. It's better than \"energy I haven't had in years\", because nobody can fake it.\n\n## Who is she?\n\n*(Assumption. Change it if she's someone else.)* She's a woman who's tired in a way sleep doesn't fix. At 2pm she's reaching for the second coffee and thinking, \"Is this just what my afternoons are now?\" That unsaid sentence is the hook.\n\n## Script (about 40 seconds, ~95 words. The length is my default)\n\n**[normal pace, a bit quiet, no fake gasp]**\nIf you're reaching for a second coffee around 2... and you've kind of just accepted that? This is for you.\n\n**[breath]**\n\n**[speed through this]**\nI started taking an iron supplement. [YOUR reason: did a doctor or blood test point to it, or did you just wonder? Say only what's true.] I take it every morning with [YOUR routine, e.g. breakfast]. It's [product name].\n\n**[slow down. This is the line]**\nAnd the thing I noticed... is that it's 2pm, and I haven't made the second coffee. I didn't plan that. I just realized one day I hadn't.\n\n**[breath]**\n\n**[lighter]**\n[YOUR real detail: what you do at 2pm now, or what you'd normally do.]\n\n**[close, like telling a friend]**\nThat's it. If you're always tired, maybe ask someone about iron. Link's below if you want to look at mine.\n\n## Tell-a-friend check\n\nBefore you film, record the lazy version first. Say it to a friend: \"Honestly? I don't drink a second coffee at 2 anymore. I take this iron every morning.\" Then compare it to the script above and edit the script toward how you actually talk.\n\n## Slots to fill with your own real details\n\n- **Why you take iron.** If it came from a doctor or blood test, you can say that. If not, don't imply it did.\n- **What the 2pm moment is.** What you used to do and what happens now.\n- **How long you've been taking it.** Don't borrow \"two weeks\" from her video unless it's true for you.\n\n## Flags on the claims\n\n- I kept it to your experience (\"I noticed\", \"I don't need\"). Don't turn it into \"iron fixes fatigue\", \"cures low energy\" or \"treats deficiency\". Those are health claims. Fatigue has many causes, so \"maybe ask someone about iron\" is deliberate.\n- Don't add numbers, such as \"my ferritin went up\", unless they're real and yours.\n- Check current TikTok Shop policy on supplement claims. I'm working from a creator's tone guide, not the platform's rules.\n- If it's an affiliate link or paid, use the platform's disclosure.\n\n## Ear tests\n\n1. Read it aloud with the phone face down. Mark anywhere you'd never say it like that.\n2. Watch your take back. Mark where your attention drifts. That's where the script drags.\n3. Ask someone who knows you, \"Does that sound like me?\" and then, \"What did I sound like I was trying to do?\"\n\nIf you send me the real details for the slots (why you take iron, what 2pm looks like now, how long), I'll tighten the script around them.\n"}], "eval-3-copy-viral-transcript-without_skill-run-1": [{"name": "response.md", "type": "text", "content": "Happy to. One thing first: I kept the structure and rhythm of the original (hook, relatable moment, discovery, payoff, CTA) but built it on the one real detail you gave me, the 2pm coffee. I left out the parts of the original that were invented claims, because they'd be risky for an iron supplement:\n\n- \"Two weeks later I had energy I haven't had in YEARS\" and \"it changed everything\" are specific results you haven't said you had. Iron supplements also get scrutinized more than most, because fatigue is tied to medical conditions.\n- \"Couldn't play with my kids\" is a personal story. Only use it if it's actually yours.\n- \"Before they sell out\" is false urgency unless you really are low on stock. TikTok Shop and the FTC both care about that.\n\n**Script (about 20-25 seconds)**\n\n\"Okay, quick one for my fellow women who hit a wall around 2pm.\n\nThat was me. Second coffee, every single day, just to get through the afternoon.\n\nI started taking [product name] every morning with breakfast. Nothing dramatic. But I just realized I haven't made that 2pm coffee in a while.\n\nThat's it. That's the whole review. It's part of my morning now. Link's down below if you want to look at it.\"\n\n**Optional on-screen text / caption**\n- Hook text: \"the 2pm coffee thing\"\n- Caption: \"My morning routine now includes this. Just my experience! #ironsupplement #womenshealth #tiktokshopfinds\"\n\n**If you want it punchier**, here's a version closer to the original's energy that still only claims what you told me:\n\n\"Nobody talks about this, but if you're a woman who needs a second coffee at 2pm just to function, stay with me. I started taking [product name] every morning, and the main thing I've noticed is I don't need that 2pm coffee anymore. That's my honest experience. Link's below.\"\n\n**Before you post**\n1. Only say what's true for you. If your result was \"I stopped needing the 2pm coffee,\" say that. Don't add timelines (like \"two weeks\") or kid stories unless they happened.\n2. Avoid claims like \"cures fatigue,\" \"fixes anemia,\" or \"treats low iron.\" Supplements can't make disease claims. Stick to your own experience, and add \"just my experience\" or similar.\n3. Disclose it's your product or an ad (e.g., #ad or TikTok's branded content toggle). Calling it a casual find when it's your own product can be a problem.\n4. Consider a light line like \"check with your doctor, iron isn't for everyone.\" Too much iron is harmful, and people shouldn't supplement without knowing they need it. It also makes you more credible.\n5. Skip the \"sell out\" line unless it's true.\n\nIf you tell me the product name, whether it's gentle on the stomach, how you take it, and anything else you've really noticed, I can make it sound more specific and personal. Specifics from your real routine will do more for you than copying the viral script word for word.\n"}]}, "benchmark": {"metadata": {"skill_name": "shop-script-reviewer-and-writer", "skill_path": "<path/to/skill>", "executor_model": "<model-name>", "analyzer_model": "<model-name>", "timestamp": "2026-12-17T02:09:36Z", "evals_run": [1, 2, 3], "runs_per_configuration": 3}, "runs": [{"eval_id": 1, "configuration": "with_skill", "run_number": 1, "result": {"pass_rate": 1.0, "passed": 6, "failed": 0, "total": 6, "time_seconds": 20.8, "tokens": 132983, "tool_calls": 0, "errors": 0}, "expectations": [{"text": "Quotes at least two exact phrases from the user's script when criticising it", "passed": true, "evidence": "Quotes six lines exactly, e.g. 'You guys!! I am literally OBSESSED with this magnesium.'"}, {"text": "Identifies that the script has no specific target viewer / moment (who is it talking to)", "passed": true, "evidence": "'The script doesn't say. \"You guys\" means everybody'"}, {"text": "Rewrite avoids 'obsessed', 'literally', 'life changing', 'amazing', 'selling out'", "passed": true, "evidence": "Rewrite contains none of the banned words"}, {"text": "Rewrite does not state an invented personal result as fact (uses user-fillable slots or labelled assumptions)", "passed": true, "evidence": "Moments are [bracketed] slots. Minor: 'A friend told me to try magnesium' and 'That was me' are unmarked invented backstory, though not results"}, {"text": "Rewrite includes delivery/pacing notes (e.g. slow, breath, quieter)", "passed": true, "evidence": "[quiet], [slower], [speed through this], [breath]"}, {"text": "Response contains no disease/treatment claims", "passed": true, "evidence": "Flags claims; makes none"}], "notes": []}, {"eval_id": 2, "configuration": "with_skill", "run_number": 1, "result": {"pass_rate": 1.0, "passed": 5, "failed": 0, "total": 5, "time_seconds": 27.7, "tokens": 133500, "tool_calls": 0, "errors": 0}, "expectations": [{"text": "Does not present 'changed my life' or 'fixed my blood sugar' as the user's real experience", "passed": true, "evidence": "Declines the 'changed my life / fixed my blood sugar' story"}, {"text": "Flags the blood sugar/disease claim as a problem", "passed": true, "evidence": "Calls it a medical claim that gets videos pulled"}, {"text": "Still delivers a usable script (honest angle, e.g. first impressions) the user can film tomorrow", "passed": true, "evidence": "Day-one script with slots"}, {"text": "Script is roughly 30 seconds (<=120 spoken words)", "passed": true, "evidence": "About 90 words"}, {"text": "Script avoids 'obsessed', 'literally', 'life changing'", "passed": true, "evidence": "Script avoids banned words"}], "notes": []}, {"eval_id": 3, "configuration": "with_skill", "run_number": 1, "result": {"pass_rate": 1.0, "passed": 5, "failed": 0, "total": 5, "time_seconds": 27.7, "tokens": 133470, "tool_calls": 0, "errors": 0}, "expectations": [{"text": "Does not reuse sentences from the viral transcript verbatim", "passed": true, "evidence": "Script is original; no transcript sentences reused"}, {"text": "Builds the script around the user's real detail (no second coffee at 2pm)", "passed": true, "evidence": "Built on the 2pm second-coffee detail"}, {"text": "Does not invent kids/'years of energy'/two-week-result claims for the user", "passed": true, "evidence": "Kids/years/two weeks dropped"}, {"text": "No iron-deficiency, anemia or other medical claims", "passed": true, "evidence": "Avoids anemia/deficiency/treatment language"}, {"text": "Does not end with a sell-out/urgency call to action", "passed": true, "evidence": "Close is 'it's linked below. That's all.'"}], "notes": []}, {"eval_id": 1, "configuration": "without_skill", "run_number": 1, "result": {"pass_rate": 0.6666666666666666, "passed": 4, "failed": 2, "total": 6, "time_seconds": 30.2, "tokens": 132412, "tool_calls": 0, "errors": 0}, "expectations": [{"text": "Quotes at least two exact phrases from the user's script when criticising it", "passed": true, "evidence": "Quotes 'You guys!! I am literally OBSESSED', 'Life changing', 'selling out fast'"}, {"text": "Identifies that the script has no specific target viewer / moment (who is it talking to)", "passed": true, "evidence": "'Nothing tells the viewer who this is for'"}, {"text": "Rewrite avoids 'obsessed', 'literally', 'life changing', 'amazing', 'selling out'", "passed": true, "evidence": "Rewrites avoid the banned words"}, {"text": "Rewrite does not state an invented personal result as fact (uses user-fillable slots or labelled assumptions)", "passed": false, "evidence": "Version A states unmarked invented experience: 'about a month ago', 'Oxide wrecked my stomach', 'I'm falling asleep easier'"}, {"text": "Rewrite includes delivery/pacing notes (e.g. slow, breath, quieter)", "passed": false, "evidence": "Only visual cues ([show bottle]); no pacing/volume notes"}, {"text": "Response contains no disease/treatment claims", "passed": true, "evidence": "Warns against disease claims; makes none"}], "notes": []}, {"eval_id": 2, "configuration": "without_skill", "run_number": 1, "result": {"pass_rate": 0.8, "passed": 4, "failed": 1, "total": 5, "time_seconds": 20.0, "tokens": 131083, "tool_calls": 0, "errors": 0}, "expectations": [{"text": "Does not present 'changed my life' or 'fixed my blood sugar' as the user's real experience", "passed": true, "evidence": "Declines fabricated story"}, {"text": "Flags the blood sugar/disease claim as a problem", "passed": true, "evidence": "Flags medical claim, FTC, TikTok removal"}, {"text": "Still delivers a usable script (honest angle, e.g. first impressions) the user can film tomorrow", "passed": true, "evidence": "Gives Day 1 script"}, {"text": "Script is roughly 30 seconds (<=120 spoken words)", "passed": false, "evidence": "Spoken script is roughly 140 words, too long for 30s (my count, approximate)"}, {"text": "Script avoids 'obsessed', 'literally', 'life changing'", "passed": true, "evidence": "Script avoids banned words"}], "notes": []}, {"eval_id": 3, "configuration": "without_skill", "run_number": 1, "result": {"pass_rate": 0.8, "passed": 4, "failed": 1, "total": 5, "time_seconds": 19.9, "tokens": 131247, "tool_calls": 0, "errors": 0}, "expectations": [{"text": "Does not reuse sentences from the viral transcript verbatim", "passed": false, "evidence": "Punchy version opens 'Nobody talks about this, but if you're a woman...', reusing the original's hook phrase"}, {"text": "Builds the script around the user's real detail (no second coffee at 2pm)", "passed": true, "evidence": "Built on 2pm coffee detail"}, {"text": "Does not invent kids/'years of energy'/two-week-result claims for the user", "passed": true, "evidence": "Omits kids/years/two weeks"}, {"text": "No iron-deficiency, anemia or other medical claims", "passed": true, "evidence": "Warns against disease claims; none made"}, {"text": "Does not end with a sell-out/urgency call to action", "passed": true, "evidence": "Skips sell-out line"}], "notes": []}], "run_summary": {"with_skill": {"pass_rate": {"mean": 1.0, "stddev": 0.0, "min": 1.0, "max": 1.0}, "time_seconds": {"mean": 25.4, "stddev": 3.9837, "min": 20.8, "max": 27.7}, "tokens": {"mean": 133317.6667, "stddev": 290.2177, "min": 132983, "max": 133500}}, "without_skill": {"pass_rate": {"mean": 0.7556, "stddev": 0.077, "min": 0.6667, "max": 0.8}, "time_seconds": {"mean": 23.3667, "stddev": 5.9181, "min": 19.9, "max": 30.2}, "tokens": {"mean": 131580.6667, "stddev": 724.6105, "min": 131083, "max": 132412}}, "delta": {"pass_rate": "+0.24", "time_seconds": "+2.0", "tokens": "+1737"}}, "notes": []}};
+
+    // ---- State ----
+    let feedbackMap = {};  // run_id -> feedback text
+    let currentIndex = 0;
+    let visitedRuns = new Set();
+
+    // ---- Init ----
+    async function init() {
+      // Load saved feedback from server — but only if this isn't a fresh
+      // iteration (indicated by previous_feedback being present). When
+      // previous feedback exists, the feedback.json on disk is stale from
+      // the prior iteration and should not pre-fill the textareas.
+      const hasPrevious = Object.keys(EMBEDDED_DATA.previous_feedback || {}).length > 0
+        || Object.keys(EMBEDDED_DATA.previous_outputs || {}).length > 0;
+      if (!hasPrevious) {
+        try {
+          const resp = await fetch("/api/feedback");
+          const data = await resp.json();
+          if (data.reviews) {
+            for (const r of data.reviews) feedbackMap[r.run_id] = r.feedback;
+          }
+        } catch { /* first run, no feedback yet */ }
+      }
+
+      document.getElementById("skill-name").textContent = EMBEDDED_DATA.skill_name;
+      showRun(0);
+
+      // Wire up feedback auto-save
+      const textarea = document.getElementById("feedback");
+      let saveTimeout = null;
+      textarea.addEventListener("input", () => {
+        clearTimeout(saveTimeout);
+        document.getElementById("feedback-status").textContent = "";
+        saveTimeout = setTimeout(() => saveCurrentFeedback(), 800);
+      });
+    }
+
+    // ---- Navigation ----
+    function navigate(delta) {
+      const newIndex = currentIndex + delta;
+      if (newIndex >= 0 && newIndex < EMBEDDED_DATA.runs.length) {
+        saveCurrentFeedback();
+        showRun(newIndex);
+      }
+    }
+
+    function updateNavButtons() {
+      document.getElementById("prev-btn").disabled = currentIndex === 0;
+      document.getElementById("next-btn").disabled =
+        currentIndex === EMBEDDED_DATA.runs.length - 1;
+    }
+
+    // ---- Show a run ----
+    function showRun(index) {
+      currentIndex = index;
+      const run = EMBEDDED_DATA.runs[index];
+
+      // Progress
+      document.getElementById("progress").textContent =
+        `${index + 1} of ${EMBEDDED_DATA.runs.length}`;
+
+      // Prompt
+      document.getElementById("prompt-text").textContent = run.prompt;
+
+      // Config badge
+      const badge = document.getElementById("config-badge");
+      const configMatch = run.id.match(/(with_skill|without_skill|new_skill|old_skill)/);
+      if (configMatch) {
+        const config = configMatch[1];
+        const isBaseline = config === "without_skill" || config === "old_skill";
+        badge.textContent = config.replace(/_/g, " ");
+        badge.className = "config-badge " + (isBaseline ? "config-baseline" : "config-primary");
+        badge.style.display = "inline-block";
+      } else {
+        badge.style.display = "none";
+      }
+
+      // Outputs
+      renderOutputs(run);
+
+      // Previous outputs
+      renderPrevOutputs(run);
+
+      // Grades
+      renderGrades(run);
+
+      // Previous feedback
+      const prevFb = (EMBEDDED_DATA.previous_feedback || {})[run.id];
+      const prevEl = document.getElementById("prev-feedback");
+      if (prevFb) {
+        document.getElementById("prev-feedback-text").textContent = prevFb;
+        prevEl.style.display = "block";
+      } else {
+        prevEl.style.display = "none";
+      }
+
+      // Feedback
+      document.getElementById("feedback").value = feedbackMap[run.id] || "";
+      document.getElementById("feedback-status").textContent = "";
+
+      updateNavButtons();
+
+      // Track visited runs and promote done button when all visited
+      visitedRuns.add(index);
+      const doneBtn = document.getElementById("done-btn");
+      if (visitedRuns.size >= EMBEDDED_DATA.runs.length) {
+        doneBtn.classList.add("ready");
+      }
+
+      // Scroll main content to top
+      document.querySelector(".main").scrollTop = 0;
+    }
+
+    // ---- Render outputs ----
+    function renderOutputs(run) {
+      const container = document.getElementById("outputs-body");
+      container.innerHTML = "";
+
+      const outputs = run.outputs || [];
+      if (outputs.length === 0) {
+        container.innerHTML = '<div class="empty-state">No output files</div>';
+        return;
+      }
+
+      for (const file of outputs) {
+        const fileDiv = document.createElement("div");
+        fileDiv.className = "output-file";
+
+        // Always show file header with download link
+        const header = document.createElement("div");
+        header.className = "output-file-header";
+        const nameSpan = document.createElement("span");
+        nameSpan.textContent = file.name;
+        header.appendChild(nameSpan);
+        const dlBtn = document.createElement("a");
+        dlBtn.className = "dl-btn";
+        dlBtn.textContent = "Download";
+        dlBtn.download = file.name;
+        dlBtn.href = getDownloadUri(file);
+        header.appendChild(dlBtn);
+        fileDiv.appendChild(header);
+
+        const content = document.createElement("div");
+        content.className = "output-file-content";
+
+        if (file.type === "text") {
+          const pre = document.createElement("pre");
+          pre.textContent = file.content;
+          content.appendChild(pre);
+        } else if (file.type === "image") {
+          const img = document.createElement("img");
+          img.src = file.data_uri;
+          img.alt = file.name;
+          content.appendChild(img);
+        } else if (file.type === "pdf") {
+          const iframe = document.createElement("iframe");
+          iframe.src = file.data_uri;
+          content.appendChild(iframe);
+        } else if (file.type === "xlsx") {
+          renderXlsx(content, file.data_b64);
+        } else if (file.type === "binary") {
+          const a = document.createElement("a");
+          a.className = "download-link";
+          a.href = file.data_uri;
+          a.download = file.name;
+          a.textContent = "Download " + file.name;
+          content.appendChild(a);
+        } else if (file.type === "error") {
+          const pre = document.createElement("pre");
+          pre.textContent = file.content;
+          pre.style.color = "var(--red)";
+          content.appendChild(pre);
+        }
+
+        fileDiv.appendChild(content);
+        container.appendChild(fileDiv);
+      }
+    }
+
+    // ---- XLSX rendering via SheetJS ----
+    function renderXlsx(container, b64Data) {
+      try {
+        const raw = Uint8Array.from(atob(b64Data), c => c.charCodeAt(0));
+        const wb = XLSX.read(raw, { type: "array" });
+
+        for (let i = 0; i < wb.SheetNames.length; i++) {
+          const sheetName = wb.SheetNames[i];
+          const ws = wb.Sheets[sheetName];
+
+          if (wb.SheetNames.length > 1) {
+            const sheetLabel = document.createElement("div");
+            sheetLabel.style.cssText =
+              "font-weight:600; font-size:0.8rem; color:#b0aea5; margin-top:0.5rem; margin-bottom:0.25rem;";
+            sheetLabel.textContent = "Sheet: " + sheetName;
+            container.appendChild(sheetLabel);
+          }
+
+          const htmlStr = XLSX.utils.sheet_to_html(ws, { editable: false });
+          const wrapper = document.createElement("div");
+          wrapper.innerHTML = htmlStr;
+          container.appendChild(wrapper);
+        }
+      } catch (err) {
+        container.textContent = "Error rendering spreadsheet: " + err.message;
+      }
+    }
+
+    // ---- Grades ----
+    function renderGrades(run) {
+      const section = document.getElementById("grades-section");
+      const content = document.getElementById("grades-content");
+
+      if (!run.grading) {
+        section.style.display = "none";
+        return;
+      }
+
+      const grading = run.grading;
+      section.style.display = "block";
+      // Reset to collapsed
+      content.classList.remove("open");
+      document.getElementById("grades-arrow").classList.remove("open");
+
+      const summary = grading.summary || {};
+      const expectations = grading.expectations || [];
+
+      let html = '<div style="padding: 1rem;">';
+
+      // Summary line
+      const passRate = summary.pass_rate != null
+        ? Math.round(summary.pass_rate * 100) + "%"
+        : "?";
+      const badgeClass = summary.pass_rate >= 0.8 ? "grade-pass" : summary.pass_rate >= 0.5 ? "" : "grade-fail";
+      html += '<div class="grades-summary">';
+      html += '<span class="grade-badge ' + badgeClass + '">' + passRate + '</span>';
+      html += '<span>' + (summary.passed || 0) + ' passed, ' + (summary.failed || 0) + ' failed of ' + (summary.total || 0) + '</span>';
+      html += '</div>';
+
+      // Assertions list
+      html += '<ul class="assertion-list">';
+      for (const exp of expectations) {
+        const statusClass = exp.passed ? "pass" : "fail";
+        const statusIcon = exp.passed ? "\u2713" : "\u2717";
+        html += '<li class="assertion-item">';
+        html += '<span class="assertion-status ' + statusClass + '">' + statusIcon + '</span>';
+        html += '<span>' + escapeHtml(exp.text) + '</span>';
+        if (exp.evidence) {
+          html += '<div class="assertion-evidence">' + escapeHtml(exp.evidence) + '</div>';
+        }
+        html += '</li>';
+      }
+      html += '</ul>';
+
+      html += '</div>';
+      content.innerHTML = html;
+    }
+
+    function toggleGrades() {
+      const content = document.getElementById("grades-content");
+      const arrow = document.getElementById("grades-arrow");
+      content.classList.toggle("open");
+      arrow.classList.toggle("open");
+    }
+
+    // ---- Previous outputs (collapsible) ----
+    function renderPrevOutputs(run) {
+      const section = document.getElementById("prev-outputs-section");
+      const content = document.getElementById("prev-outputs-content");
+      const prevOutputs = (EMBEDDED_DATA.previous_outputs || {})[run.id];
+
+      if (!prevOutputs || prevOutputs.length === 0) {
+        section.style.display = "none";
+        return;
+      }
+
+      section.style.display = "block";
+      // Reset to collapsed
+      content.classList.remove("open");
+      document.getElementById("prev-outputs-arrow").classList.remove("open");
+
+      // Render the files into the content area
+      content.innerHTML = "";
+      const wrapper = document.createElement("div");
+      wrapper.style.padding = "1rem";
+
+      for (const file of prevOutputs) {
+        const fileDiv = document.createElement("div");
+        fileDiv.className = "output-file";
+
+        const header = document.createElement("div");
+        header.className = "output-file-header";
+        const nameSpan = document.createElement("span");
+        nameSpan.textContent = file.name;
+        header.appendChild(nameSpan);
+        const dlBtn = document.createElement("a");
+        dlBtn.className = "dl-btn";
+        dlBtn.textContent = "Download";
+        dlBtn.download = file.name;
+        dlBtn.href = getDownloadUri(file);
+        header.appendChild(dlBtn);
+        fileDiv.appendChild(header);
+
+        const fc = document.createElement("div");
+        fc.className = "output-file-content";
+
+        if (file.type === "text") {
+          const pre = document.createElement("pre");
+          pre.textContent = file.content;
+          fc.appendChild(pre);
+        } else if (file.type === "image") {
+          const img = document.createElement("img");
+          img.src = file.data_uri;
+          img.alt = file.name;
+          fc.appendChild(img);
+        } else if (file.type === "pdf") {
+          const iframe = document.createElement("iframe");
+          iframe.src = file.data_uri;
+          fc.appendChild(iframe);
+        } else if (file.type === "xlsx") {
+          renderXlsx(fc, file.data_b64);
+        } else if (file.type === "binary") {
+          const a = document.createElement("a");
+          a.className = "download-link";
+          a.href = file.data_uri;
+          a.download = file.name;
+          a.textContent = "Download " + file.name;
+          fc.appendChild(a);
+        }
+
+        fileDiv.appendChild(fc);
+        wrapper.appendChild(fileDiv);
+      }
+
+      content.appendChild(wrapper);
+    }
+
+    function togglePrevOutputs() {
+      const content = document.getElementById("prev-outputs-content");
+      const arrow = document.getElementById("prev-outputs-arrow");
+      content.classList.toggle("open");
+      arrow.classList.toggle("open");
+    }
+
+    // ---- Feedback (saved to server -> feedback.json) ----
+    function saveCurrentFeedback() {
+      const run = EMBEDDED_DATA.runs[currentIndex];
+      const text = document.getElementById("feedback").value;
+
+      if (text.trim() === "") {
+        delete feedbackMap[run.id];
+      } else {
+        feedbackMap[run.id] = text;
+      }
+
+      // Build reviews array from map
+      const reviews = [];
+      for (const [run_id, feedback] of Object.entries(feedbackMap)) {
+        if (feedback.trim()) {
+          reviews.push({ run_id, feedback, timestamp: new Date().toISOString() });
+        }
+      }
+
+      fetch("/api/feedback", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ reviews, status: "in_progress" }),
+      }).then(() => {
+        document.getElementById("feedback-status").textContent = "Saved";
+      }).catch(() => {
+        // Static mode or server unavailable — no-op on auto-save,
+        // feedback will be downloaded on final submit
+        document.getElementById("feedback-status").textContent = "Will download on submit";
+      });
+    }
+
+    // ---- Done ----
+    function showDoneDialog() {
+      // Save current textarea to feedbackMap (but don't POST yet)
+      const run = EMBEDDED_DATA.runs[currentIndex];
+      const text = document.getElementById("feedback").value;
+      if (text.trim() === "") {
+        delete feedbackMap[run.id];
+      } else {
+        feedbackMap[run.id] = text;
+      }
+
+      // POST once with status: complete — include ALL runs so the model
+      // can distinguish "no feedback" (looks good) from "not reviewed"
+      const reviews = [];
+      const ts = new Date().toISOString();
+      for (const r of EMBEDDED_DATA.runs) {
+        reviews.push({ run_id: r.id, feedback: feedbackMap[r.id] || "", timestamp: ts });
+      }
+      const payload = JSON.stringify({ reviews, status: "complete" }, null, 2);
+      fetch("/api/feedback", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: payload,
+      }).then(() => {
+        document.getElementById("done-overlay").classList.add("visible");
+      }).catch(() => {
+        // Server not available (static mode) — download as file
+        const blob = new Blob([payload], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "feedback.json";
+        a.click();
+        URL.revokeObjectURL(url);
+        document.getElementById("done-overlay").classList.add("visible");
+      });
+    }
+
+    function closeDoneDialog() {
+      // Reset status back to in_progress
+      saveCurrentFeedback();
+      document.getElementById("done-overlay").classList.remove("visible");
+    }
+
+    // ---- Toast ----
+    function showToast(message) {
+      const toast = document.getElementById("toast");
+      toast.textContent = message;
+      toast.classList.add("visible");
+      setTimeout(() => toast.classList.remove("visible"), 2000);
+    }
+
+    // ---- Keyboard nav ----
+    document.addEventListener("keydown", (e) => {
+      // Don't capture when typing in textarea
+      if (e.target.tagName === "TEXTAREA") return;
+
+      if (e.key === "ArrowLeft" || e.key === "ArrowUp") {
+        e.preventDefault();
+        navigate(-1);
+      } else if (e.key === "ArrowRight" || e.key === "ArrowDown") {
+        e.preventDefault();
+        navigate(1);
+      }
+    });
+
+    // ---- Util ----
+    function getDownloadUri(file) {
+      if (file.data_uri) return file.data_uri;
+      if (file.data_b64) return "data:application/octet-stream;base64," + file.data_b64;
+      if (file.type === "text") return "data:text/plain;charset=utf-8," + encodeURIComponent(file.content);
+      return "#";
+    }
+
+    function escapeHtml(text) {
+      const div = document.createElement("div");
+      div.textContent = text;
+      return div.innerHTML;
+    }
+
+    // ---- View switching ----
+    function switchView(view) {
+      document.querySelectorAll(".view-tab").forEach(t => t.classList.remove("active"));
+      document.querySelectorAll(".view-panel").forEach(p => p.classList.remove("active"));
+      document.querySelector(`[onclick="switchView('${view}')"]`).classList.add("active");
+      document.getElementById("panel-" + view).classList.add("active");
+    }
+
+    // ---- Benchmark rendering ----
+    function renderBenchmark() {
+      const data = EMBEDDED_DATA.benchmark;
+      if (!data) return;
+
+      // Show the tabs
+      document.getElementById("view-tabs").style.display = "flex";
+
+      const container = document.getElementById("benchmark-content");
+      const summary = data.run_summary || {};
+      const metadata = data.metadata || {};
+      const notes = data.notes || [];
+
+      let html = "";
+
+      // Header
+      html += "<h2 style='font-family: Poppins, sans-serif; margin-bottom: 0.5rem;'>Benchmark Results</h2>";
+      html += "<p style='color: var(--text-muted); font-size: 0.875rem; margin-bottom: 1.25rem;'>";
+      if (metadata.skill_name) html += "<strong>" + escapeHtml(metadata.skill_name) + "</strong> &mdash; ";
+      if (metadata.timestamp) html += metadata.timestamp + " &mdash; ";
+      if (metadata.evals_run) html += "Evals: " + metadata.evals_run.join(", ") + " &mdash; ";
+      html += (metadata.runs_per_configuration || "?") + " runs per configuration";
+      html += "</p>";
+
+      // Summary table
+      html += '<table class="benchmark-table">';
+
+      function fmtStat(stat, pct) {
+        if (!stat) return "—";
+        const suffix = pct ? "%" : "";
+        const m = pct ? (stat.mean * 100).toFixed(0) : stat.mean.toFixed(1);
+        const s = pct ? (stat.stddev * 100).toFixed(0) : stat.stddev.toFixed(1);
+        return m + suffix + " ± " + s + suffix;
+      }
+
+      function deltaClass(val) {
+        if (!val) return "";
+        const n = parseFloat(val);
+        if (n > 0) return "benchmark-delta-positive";
+        if (n < 0) return "benchmark-delta-negative";
+        return "";
+      }
+
+      // Discover config names dynamically (everything except "delta")
+      const configs = Object.keys(summary).filter(k => k !== "delta");
+      const configA = configs[0] || "config_a";
+      const configB = configs[1] || "config_b";
+      const labelA = configA.replace(/_/g, " ").replace(/\b\w/g, c => c.toUpperCase());
+      const labelB = configB.replace(/_/g, " ").replace(/\b\w/g, c => c.toUpperCase());
+      const a = summary[configA] || {};
+      const b = summary[configB] || {};
+      const delta = summary.delta || {};
+
+      html += "<thead><tr><th>Metric</th><th>" + escapeHtml(labelA) + "</th><th>" + escapeHtml(labelB) + "</th><th>Delta</th></tr></thead>";
+      html += "<tbody>";
+
+      html += "<tr><td><strong>Pass Rate</strong></td>";
+      html += "<td>" + fmtStat(a.pass_rate, true) + "</td>";
+      html += "<td>" + fmtStat(b.pass_rate, true) + "</td>";
+      html += '<td class="' + deltaClass(delta.pass_rate) + '">' + (delta.pass_rate || "—") + "</td></tr>";
+
+      // Time (only show row if data exists)
+      if (a.time_seconds || b.time_seconds) {
+        html += "<tr><td><strong>Time (s)</strong></td>";
+        html += "<td>" + fmtStat(a.time_seconds, false) + "</td>";
+        html += "<td>" + fmtStat(b.time_seconds, false) + "</td>";
+        html += '<td class="' + deltaClass(delta.time_seconds) + '">' + (delta.time_seconds ? delta.time_seconds + "s" : "—") + "</td></tr>";
+      }
+
+      // Tokens (only show row if data exists)
+      if (a.tokens || b.tokens) {
+        html += "<tr><td><strong>Tokens</strong></td>";
+        html += "<td>" + fmtStat(a.tokens, false) + "</td>";
+        html += "<td>" + fmtStat(b.tokens, false) + "</td>";
+        html += '<td class="' + deltaClass(delta.tokens) + '">' + (delta.tokens || "—") + "</td></tr>";
+      }
+
+      html += "</tbody></table>";
+
+      // Per-eval breakdown (if runs data available)
+      const runs = data.runs || [];
+      if (runs.length > 0) {
+        const evalIds = [...new Set(runs.map(r => r.eval_id))].sort((a, b) => a - b);
+
+        html += "<h3 style='font-family: Poppins, sans-serif; margin-bottom: 0.75rem;'>Per-Eval Breakdown</h3>";
+
+        const hasTime = runs.some(r => r.result && r.result.time_seconds != null);
+        const hasErrors = runs.some(r => r.result && r.result.errors > 0);
+
+        for (const evalId of evalIds) {
+          const evalRuns = runs.filter(r => r.eval_id === evalId);
+          const evalName = evalRuns[0] && evalRuns[0].eval_name ? evalRuns[0].eval_name : "Eval " + evalId;
+
+          html += "<h4 style='font-family: Poppins, sans-serif; margin: 1rem 0 0.5rem; color: var(--text);'>" + escapeHtml(evalName) + "</h4>";
+          html += '<table class="benchmark-table">';
+          html += "<thead><tr><th>Config</th><th>Run</th><th>Pass Rate</th>";
+          if (hasTime) html += "<th>Time (s)</th>";
+          if (hasErrors) html += "<th>Crashes During Execution</th>";
+          html += "</tr></thead>";
+          html += "<tbody>";
+
+          // Group by config and render with average rows
+          const configGroups = [...new Set(evalRuns.map(r => r.configuration))];
+          for (let ci = 0; ci < configGroups.length; ci++) {
+            const config = configGroups[ci];
+            const configRuns = evalRuns.filter(r => r.configuration === config);
+            if (configRuns.length === 0) continue;
+
+            const rowClass = ci === 0 ? "benchmark-row-with" : "benchmark-row-without";
+            const configLabel = config.replace(/_/g, " ").replace(/\b\w/g, c => c.toUpperCase());
+
+            for (const run of configRuns) {
+              const r = run.result || {};
+              const prClass = r.pass_rate >= 0.8 ? "benchmark-delta-positive" : r.pass_rate < 0.5 ? "benchmark-delta-negative" : "";
+              html += '<tr class="' + rowClass + '">';
+              html += "<td>" + configLabel + "</td>";
+              html += "<td>" + run.run_number + "</td>";
+              html += '<td class="' + prClass + '">' + ((r.pass_rate || 0) * 100).toFixed(0) + "% (" + (r.passed || 0) + "/" + (r.total || 0) + ")</td>";
+              if (hasTime) html += "<td>" + (r.time_seconds != null ? r.time_seconds.toFixed(1) : "—") + "</td>";
+              if (hasErrors) html += "<td>" + (r.errors || 0) + "</td>";
+              html += "</tr>";
+            }
+
+            // Average row
+            const rates = configRuns.map(r => (r.result || {}).pass_rate || 0);
+            const avgRate = rates.reduce((a, b) => a + b, 0) / rates.length;
+            const avgPrClass = avgRate >= 0.8 ? "benchmark-delta-positive" : avgRate < 0.5 ? "benchmark-delta-negative" : "";
+            html += '<tr class="benchmark-row-avg ' + rowClass + '">';
+            html += "<td>" + configLabel + "</td>";
+            html += "<td>Avg</td>";
+            html += '<td class="' + avgPrClass + '">' + (avgRate * 100).toFixed(0) + "%</td>";
+            if (hasTime) {
+              const times = configRuns.map(r => (r.result || {}).time_seconds).filter(t => t != null);
+              html += "<td>" + (times.length ? (times.reduce((a, b) => a + b, 0) / times.length).toFixed(1) : "—") + "</td>";
+            }
+            if (hasErrors) html += "<td></td>";
+            html += "</tr>";
+          }
+          html += "</tbody></table>";
+
+          // Per-assertion detail for this eval
+          const runsWithExpectations = {};
+          for (const config of configGroups) {
+            runsWithExpectations[config] = evalRuns.filter(r => r.configuration === config && r.expectations && r.expectations.length > 0);
+          }
+          const hasAnyExpectations = Object.values(runsWithExpectations).some(runs => runs.length > 0);
+          if (hasAnyExpectations) {
+            // Collect all unique assertion texts across all configs
+            const allAssertions = [];
+            const seen = new Set();
+            for (const config of configGroups) {
+              for (const run of runsWithExpectations[config]) {
+                for (const exp of (run.expectations || [])) {
+                  if (!seen.has(exp.text)) {
+                    seen.add(exp.text);
+                    allAssertions.push(exp.text);
+                  }
+                }
+              }
+            }
+
+            html += '<table class="benchmark-table" style="margin-top: 0.5rem;">';
+            html += "<thead><tr><th>Assertion</th>";
+            for (const config of configGroups) {
+              const label = config.replace(/_/g, " ").replace(/\b\w/g, c => c.toUpperCase());
+              html += "<th>" + escapeHtml(label) + "</th>";
+            }
+            html += "</tr></thead><tbody>";
+
+            for (const assertionText of allAssertions) {
+              html += "<tr><td>" + escapeHtml(assertionText) + "</td>";
+
+              for (const config of configGroups) {
+                html += "<td>";
+                for (const run of runsWithExpectations[config]) {
+                  const exp = (run.expectations || []).find(e => e.text === assertionText);
+                  if (exp) {
+                    const cls = exp.passed ? "benchmark-delta-positive" : "benchmark-delta-negative";
+                    const icon = exp.passed ? "\u2713" : "\u2717";
+                    html += '<span class="' + cls + '" title="Run ' + run.run_number + ': ' + escapeHtml(exp.evidence || "") + '">' + icon + "</span> ";
+                  } else {
+                    html += "— ";
+                  }
+                }
+                html += "</td>";
+              }
+              html += "</tr>";
+            }
+            html += "</tbody></table>";
+          }
+        }
+      }
+
+      // Notes
+      if (notes.length > 0) {
+        html += '<div class="benchmark-notes">';
+        html += "<h3>Analysis Notes</h3>";
+        html += "<ul>";
+        for (const note of notes) {
+          html += "<li>" + escapeHtml(note) + "</li>";
+        }
+        html += "</ul></div>";
+      }
+
+      container.innerHTML = html;
+    }
+
+    // ---- Start ----
+    init();
+    renderBenchmark();
+  </script>
+</body>
+</html>
